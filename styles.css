@@ -2607,6 +2607,60 @@ body.theme-2000s .ticker-label {
   color: var(--phosphor);
 }
 
+/* First-Visit Tutorial Modal */
+.tutorial-dialog {
+  width: min(560px, 100%);
+  border-color: var(--accent-2);
+}
+
+.tutorial-steps {
+  padding: 12px 22px 6px;
+  display: grid;
+  gap: 10px;
+}
+
+.tut-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tut-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #090b10;
+  font-family: var(--font-display);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tut-item strong {
+  font-size: 13.5px;
+  color: #fff;
+}
+
+.tut-item p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #bac6e0;
+}
+
+.tutorial-actions {
+  padding: 12px 22px 4px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .tv-layout {

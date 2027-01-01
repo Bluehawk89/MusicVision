@@ -378,6 +378,7 @@
       <div class="settings-section-label">LIBRARY &amp; SYNC</div>
       <div class="preset-row">
         <button id="btn-health-check" class="preset-btn">RESCAN TAPES</button>
+        <button id="btn-show-tutorial" class="preset-btn">SHOW GUIDE TOUR</button>
         <button id="btn-export-lib" class="preset-btn">EXPORT JSON</button>
         <label class="preset-btn" style="cursor:pointer;">
           IMPORT JSON
@@ -400,6 +401,40 @@
       </div>
       <div class="guide-tabs" id="guide-tabs"></div>
       <div class="guide-body" id="guide-list"></div>
+    </div>
+  </div>
+
+  <!-- First-Visit Quick-Start Tutorial Modal -->
+  <div class="modal-backdrop" id="tutorial-modal" hidden>
+    <div class="service-dialog tutorial-dialog" role="dialog" aria-modal="true" aria-labelledby="tutorial-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="tutorial-heading">WELCOME TO MUSICVISION</h2>
+          <p class="guide-sub">Quick tips before you flip on the tube (shown once).</p>
+        </div>
+        <button id="btn-close-tutorial" class="guide-close" aria-label="Close Tutorial">&times;</button>
+      </div>
+      <div class="tutorial-steps">
+        <div class="tut-item">
+          <span class="tut-num">1</span>
+          <div><strong>Pick a Decade or Year</strong><p>Switch <strong>80s / 90s / 00s</strong> at the top — or type any 2-digit year (like <strong>84</strong>, <strong>94</strong>, <strong>02</strong>). TV &amp; cable box auto-match the era!</p></div>
+        </div>
+        <div class="tut-item">
+          <span class="tut-num">2</span>
+          <div><strong>Pop-Out Remote &amp; Era Guide</strong><p>Hit <strong>REMOTE (R)</strong> for channel surfing, or <strong>GUIDE (G)</strong> for era-matched listings, <strong>BLOCKS</strong> marathons, Mixtapes &amp; bookmarks.</p></div>
+        </div>
+        <div class="tut-item">
+          <span class="tut-num">3</span>
+          <div><strong>Watch Party Live Sync</strong><p>Click <strong>SHARE</strong> on the VCR deck to copy a live-synced link — friends who open it jump to the exact same second.</p></div>
+        </div>
+        <div class="tut-item">
+          <span class="tut-num">4</span>
+          <div><strong>Customize Anytime</strong><p>Open <strong>&#9881; Settings</strong> to mix &amp; match TV skins, cable boxes, CRT/VHS sliders, tickers, and vintage ad breaks. Press <strong>?</strong> for all shortcuts.</p></div>
+        </div>
+      </div>
+      <div class="tutorial-actions">
+        <button id="btn-tutorial-gotit" class="power-start-btn" style="padding:10px 20px;">GOT IT — LET'S WATCH</button>
+      </div>
     </div>
   </div>
 

@@ -15,7 +15,8 @@
     customTapes: "mv_custom_tapes_v2",
     mixtape: "mv_mixtape_v5",
     prefs: "mv_prefs_v6",
-    discovered: "mv_discovered_v8"
+    discovered: "mv_discovered_v8",
+    tutorialSeen: "mv_tutorial_seen_v1"
   };
 
   const SKINS = [
@@ -183,6 +184,10 @@
     bufferingBadge: document.getElementById("buffering-badge"),
     shortcutsModal: document.getElementById("shortcuts-modal"),
     btnCloseShortcuts: document.getElementById("btn-close-shortcuts"),
+    tutorialModal: document.getElementById("tutorial-modal"),
+    btnCloseTutorial: document.getElementById("btn-close-tutorial"),
+    btnTutorialGotIt: document.getElementById("btn-tutorial-gotit"),
+    btnShowTutorial: document.getElementById("btn-show-tutorial"),
     btnFxShuffle: document.getElementById("btn-fx-shuffle"),
     btnFxTicker: document.getElementById("btn-fx-ticker"),
     eraTicker: document.getElementById("era-ticker"),
@@ -1885,6 +1890,7 @@
         el.guideModal.hidden = true;
         el.serviceModal.hidden = true;
         if (el.shortcutsModal) el.shortcutsModal.hidden = true;
+        if (el.tutorialModal) el.tutorialModal.hidden = true;
         if (el.body.classList.contains("remote-open")) toggleRemote(false);
         el.triviaCard.classList.remove("visible");
         break;
@@ -1927,6 +1933,22 @@
     }
   }, { passive: true });
 
+  // First-visit tutorial modal (shows once, always reopenable in Settings)
+  const closeTutorial = () => {
+    if (el.tutorialModal) el.tutorialModal.hidden = true;
+    try { localStorage.setItem(STORAGE_KEYS.tutorialSeen, "1"); } catch (_) {}
+  };
+  el.btnCloseTutorial?.addEventListener("click", closeTutorial);
+  el.btnTutorialGotIt?.addEventListener("click", closeTutorial);
+  el.tutorialModal?.addEventListener("click", (e) => {
+    if (e.target === el.tutorialModal) closeTutorial();
+  });
+  el.btnShowTutorial?.addEventListener("click", () => {
+    audio.playBeep();
+    el.serviceModal.hidden = true;
+    if (el.tutorialModal) el.tutorialModal.hidden = false;
+  });
+
   // Restore saved visual preferences on startup
   if (el.btnFxDateStamp) {
     el.btnFxDateStamp.textContent = state.dateStampOn ? "VHS STAMP: ON" : "VHS STAMP";
@@ -1945,6 +1967,22 @@
   el.btnFxBumpers?.addEventListener("click", savePrefs);
   el.btnFxTicker?.addEventListener("click", savePrefs);
   el.cboxTicker?.addEventListener("click", savePrefs);
+
+  // First-visit tutorial modal (shows once, always reopenable in Settings)
+  const closeTutorial = () => {
+    if (el.tutorialModal) el.tutorialModal.hidden = true;
+    try { localStorage.setItem(STORAGE_KEYS.tutorialSeen, "1"); } catch (_) {}
+  };
+  el.btnCloseTutorial?.addEventListener("click", closeTutorial);
+  el.btnTutorialGotIt?.addEventListener("click", closeTutorial);
+  el.tutorialModal?.addEventListener("click", (e) => {
+    if (e.target === el.tutorialModal) closeTutorial();
+  });
+  el.btnShowTutorial?.addEventListener("click", () => {
+    audio.playBeep();
+    el.serviceModal.hidden = true;
+    if (el.tutorialModal) el.tutorialModal.hidden = false;
+  });
 
   // Restore saved visual preferences on startup
   el.body.classList.toggle("crt-enabled", state.crtFx);
@@ -1980,4 +2018,9 @@
 
   // Silently rescan Archive.org on every refresh for valid links & new decade content
   setTimeout(() => runArchiveRescan(true), 1200);
+
+  // Show one-time welcome tutorial on first visit
+  if (!localStorage.getItem(STORAGE_KEYS.tutorialSeen) && el.tutorialModal) {
+    setTimeout(() => { el.tutorialModal.hidden = false; }, 350);
+  }
 })();
