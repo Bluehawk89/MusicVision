@@ -1,0 +1,22 @@
+{
+  "name": "MusicVision — Classic MTV Archive TV",
+  "short_name": "MusicVision",
+  "description": "Retro CRT television playing full archived MTV broadcasts from 1981–2009.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#ff2ea6",
+  "icons": [
+    {
+      "src": "assets/images/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/images/mtv-80s-bumper.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "MusicVision — Classic MTV Clone",
+  "version": "1.0.0",
+  "description": "Web-based retro CRT television playing full archived MTV broadcasts from Archive.org grouped by decade (80s, 90s, 2000s).",
+  "assets": {
+    "images": [
+      { "id": "poster-80s", "path": "assets/images/mtv-80s-bumper.jpg", "role": "CH 80s bumper & channel card" },
+      { "id": "poster-90s", "path": "assets/images/mtv-90s-bumper.jpg", "role": "CH 90s bumper & channel card" },
+      { "id": "poster-2000s", "path": "assets/images/mtv-2000s-bumper.jpg", "role": "CH 2000s bumper & channel card" },
+      { "id": "test-card", "path": "assets/images/test-card.jpg", "role": "SMPTE broadcast test / standby card" }
+    ],
+    "audio": [
+      { "id": "channel-click", "path": "assets/audio/channel-click.wav", "role": "Mechanical rotary TV tuner click" },
+      { "id": "tv-static", "path": "assets/audio/tv-static.wav", "role": "Loopable analog white-noise TV snow" },
+      { "id": "crt-hum", "path": "assets/audio/crt-hum.wav", "role": "Optional 60Hz CRT tube hum bed" },
+      { "id": "remote-beep", "path": "assets/audio/remote-beep.wav", "role": "IR remote button OSD blip" },
+      { "id": "ident-80s", "path": "assets/audio/ident-80s.wav", "role": "80s FM synth brass ident stinger" },
+      { "id": "ident-90s", "path": "assets/audio/ident-90s.wav", "role": "90s alt-rock power-chord ident stinger" },
+      { "id": "ident-2000s", "path": "assets/audio/ident-2000s.wav", "role": "2000s Y2K glossy pop ident stinger" }
+    ]
+  },
+  "channels": [
+    { "id": "80s", "label": "CH 80s", "years": "1981-1989", "broadcastCount": 8 },
+    { "id": "90s", "label": "CH 90s", "years": "1990-1999", "broadcastCount": 4 },
+    { "id": "2000s", "label": "CH 00s", "years": "2000-2009", "broadcastCount": 9 }
+  ]
+}

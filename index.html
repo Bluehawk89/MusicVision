@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff2ea6" />
+  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>MusicVision — Classic MTV Archive Television</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-80s crt-enabled skin-trinitron">
+  <div class="room-backdrop"></div>
+  <button id="btn-exit-couch" class="couch-exit-pill" hidden>EXIT COUCH MODE</button>
+
+  <main class="tv-stage">
+    <!-- Top Branding Strip -->
+    <header class="stage-header">
+      <div class="brand-lockup">
+        <span class="brand-m">M</span>
+        <div class="brand-sub">
+          <span class="brand-title">MUSICVISION</span>
+          <span class="brand-tag">CLASSIC CABLE ARCHIVE &bull; 1981–2009</span>
+        </div>
+      </div>
+
+      <div class="quick-channels" role="tablist" aria-label="Decade Groups">
+        <button class="ch-pill active" data-decade="80s" role="tab" aria-selected="true">
+          <span class="pill-num">80s</span><span class="pill-name">81–89</span>
+        </button>
+        <button class="ch-pill" data-decade="90s" role="tab" aria-selected="false">
+          <span class="pill-num">90s</span><span class="pill-name">90–99</span>
+        </button>
+        <button class="ch-pill" data-decade="2000s" role="tab" aria-selected="false">
+          <span class="pill-num">00s</span><span class="pill-name">00–09</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-remote-toggle" class="hdr-btn" title="Pop-Out Remote (R)">REMOTE</button>
+        <button id="btn-guide" class="hdr-btn" title="Cable TV Guide (G)">GUIDE</button>
+        <button id="btn-couch" class="hdr-btn" title="Couch Mode — TV Only (X)">COUCH</button>
+        <button id="btn-settings" class="hdr-btn settings-btn" title="Settings &amp; Picture Controls" aria-label="Settings">&#9881;</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Per-Year Channel Strip -->
+    <nav class="year-strip" id="year-strip" aria-label="Year Channels"></nav>
+
+    <!-- CRT Television Unit -->
+    <section class="tv-layout" id="tv-layout">
+      <div class="tv-cabinet" id="tv-cabinet">
+        <div class="tv-bezel">
+          <div class="crt-screen" id="crt-screen">
+            <!-- Video Layers -->
+            <video id="video-player" playsinline preload="auto"></video>
+            <iframe
+              id="embed-player"
+              title="Archive.org MTV Broadcast Player"
+              allow="autoplay; fullscreen"
+              allowfullscreen
+              frameborder="0"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+
+            <!-- Bumper / Channel Card Flash -->
+            <div class="bumper-overlay" id="bumper-overlay" aria-hidden="true">
+              <img id="bumper-img" src="assets/images/mtv-80s-bumper.jpg" alt="Channel Bumper" />
+              <div class="bumper-stamp">
+                <span class="bumper-ch" id="bumper-ch">CH 80s</span>
+                <span class="bumper-sub" id="bumper-sub">1981–1989</span>
+              </div>
+            </div>
+
+            <!-- Analog TV Static Canvas -->
+            <canvas id="static-canvas" class="static-canvas" width="320" height="200"></canvas>
+
+            <!-- CRT Power Collapse Beam -->
+            <div class="crt-collapse-beam" id="crt-collapse-beam" aria-hidden="true"></div>
+
+            <!-- Power Off / Standby Overlay -->
+            <div class="power-overlay" id="power-overlay">
+              <img class="test-card-bg" src="assets/images/test-card.jpg" alt="Broadcast Test Card" />
+              <div class="power-scrim"></div>
+              <div class="power-card">
+                <div class="power-badge">CLASSIC CABLE TELEVISION</div>
+                <h1 class="power-title">MUSICVISION</h1>
+                <p class="power-desc">
+                  5 retro cable channels of full-length MTV broadcasts with original VJs, bumpers &amp; commercials across the
+                  <strong>80s</strong>, <strong>90s</strong>, and <strong>2000s</strong>.
+                </p>
+                <div class="power-pick-row">
+                  <button class="power-start-btn" id="btn-power-on">
+                    <span class="pwr-dot"></span> POWER ON TV
+                  </button>
+                </div>
+                <div class="power-hint">
+                  Type 2-digit year (e.g. <strong>81</strong>, <strong>94</strong>, <strong>02</strong>) &bull; &uarr;/&darr; Flip &bull; S Surf &bull; L Last Ch &bull; G Guide &bull; I Info
+                </div>
+              </div>
+            </div>
+
+            <!-- CRT Glass Effects -->
+            <div class="crt-scanlines" aria-hidden="true"></div>
+            <div class="crt-rgb" aria-hidden="true"></div>
+            <div class="crt-vignette" aria-hidden="true"></div>
+            <div class="crt-reflection" aria-hidden="true"></div>
+            <div class="vhs-tracking-bar" aria-hidden="true"></div>
+
+            <!-- Pop-Up Era Trivia Card -->
+            <div class="trivia-card" id="trivia-card" aria-live="polite">
+              <div class="trivia-head">
+                <span class="trivia-tag">POP-UP INFO</span>
+                <button id="btn-close-trivia" class="trivia-x" aria-label="Close Info">&times;</button>
+              </div>
+              <p id="trivia-text">Did you know?</p>
+            </div>
+
+            <!-- Persistent Minimal Channel Bug (MTV-style corner watermark) -->
+            <div class="corner-bug" id="corner-bug" aria-hidden="true">
+              <div class="bug-m">M</div>
+              <div class="bug-label" id="bug-label">80s</div>
+            </div>
+
+            <!-- OSD Top-Right Channel & Clock -->
+            <div class="osd-top" id="osd-top">
+              <div class="osd-channel" id="osd-channel">CH 80s</div>
+              <div class="osd-meta" id="osd-clock">--:--</div>
+            </div>
+
+            <!-- Classic Lower-Third Broadcast Banner -->
+            <div class="lower-third" id="lower-third">
+              <div class="lt-accent"></div>
+              <div class="lt-body">
+                <div class="lt-kicker">
+                  <span class="on-air-dot"></span>
+                  <span id="lt-channel-name">MTV 80s</span>
+                  <span class="lt-sep">&bull;</span>
+                  <span id="lt-date">Aug 1, 1981</span>
+                  <span class="lt-badge" id="lt-woc">WOC</span>
+                </div>
+                <div class="lt-title" id="lt-title">MTV Launch: The First Four Hours</div>
+                <div class="lt-sub" id="lt-sub">Original 5 VJs &bull; Midnight Launch</div>
+              </div>
+            </div>
+
+            <!-- Volume / Status OSD Toast -->
+            <div class="osd-toast" id="osd-toast" aria-live="polite"></div>
+
+            <!-- Auto-Flip Countdown Pill -->
+            <div class="autoflip-badge" id="autoflip-badge" hidden>
+              SURF IN <span id="autoflip-countdown">05:00</span>
+            </div>
+
+            <!-- Era-Correct Cable Loading Screen (shown until channel plays) -->
+            <div class="tuning-badge era-loader loader-era-80s" id="tuning-badge">
+              <div class="loader-header" id="loader-header">CABLE SIGNAL • VHF</div>
+              <div class="loader-channel" id="loader-channel">CH 81</div>
+              <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
+              <div class="loader-msg" id="tuning-text">LOCKING SIGNAL...</div>
+              <div class="loader-sub" id="loader-sub">PLEASE STAND BY</div>
+            </div>
+
+            <!-- Live Buffering Indicator -->
+            <div class="buffering-badge" id="buffering-badge" hidden>
+              <span class="spinner"></span> BUFFERING...
+            </div>
+
+            <!-- Vintage Year-Matched MTV News / Era Ticker -->
+            <div class="era-ticker" id="era-ticker" aria-hidden="true">
+              <span class="ticker-label" id="ticker-label">MTV 1981</span>
+              <div class="ticker-window">
+                <div class="ticker-track" id="ticker-track"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VCR Transport Deck Strip -->
+          <div class="vcr-deck" id="vcr-deck">
+            <button id="btn-play-pause" class="vcr-btn" title="Play/Pause (Space)">&#9654;</button>
+            <button id="btn-rew-30" class="vcr-btn" title="Back 30s">&laquo;30</button>
+            <button id="btn-fwd-30" class="vcr-btn" title="Forward 30s">30&raquo;</button>
+            <div class="vcr-seek-wrap">
+              <input type="range" id="vcr-seek" min="0" max="100" value="0" step="1" aria-label="Broadcast Seek Bar" />
+            </div>
+            <span class="vcr-time" id="vcr-time">00:00 / 00:00</span>
+            <button id="btn-speed" class="vcr-btn" title="Playback Speed">1x</button>
+            <button id="btn-pip" class="vcr-btn" title="Picture-in-Picture">PIP</button>
+            <button id="btn-bookmark" class="vcr-btn vcr-star" title="Bookmark This Moment (B)">&#9733;</button>
+            <button id="btn-share" class="vcr-btn" title="Copy Shareable Link">SHARE</button>
+          </div>
+
+          <!-- Lower Bezel Hardware Strip -->
+          <div class="bezel-bottom">
+            <div class="speaker-grille" aria-hidden="true"></div>
+            <div class="bezel-center">
+              <span class="bezel-brand" id="bezel-brand">TRINITRON &bull; MUSICVISION</span>
+              <div class="vu-meter" id="vu-meter" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="bezel-leds">
+              <span class="led-group"><span class="led led-pwr on" id="led-pwr"></span> PWR</span>
+              <span class="led-group"><span class="led led-sig" id="led-sig"></span> LOCK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Era-Authentic Set-Top Cable Box Under the TV -->
+        <div class="cable-box box-analog" id="cable-box" aria-label="Cable Set-Top Box">
+          <div class="cbox-left">
+            <span class="cbox-brand" id="cbox-brand">JERROLD 400 &bull; CATV</span>
+            <span class="cbox-mode-tag" id="cbox-mode-tag">ANALOG RF</span>
+          </div>
+          <div class="cbox-display">
+            <span class="cbox-led-ch" id="cbox-ch">81</span>
+            <span class="cbox-led-info" id="cbox-info">MTV 1981</span>
+          </div>
+          <div class="cbox-controls">
+            <button id="cbox-ch-prev" class="cbox-btn" title="Channel Down">CH&minus;</button>
+            <button id="cbox-ch-next" class="cbox-btn" title="Channel Up">CH+</button>
+            <button id="cbox-shuffle" class="cbox-btn" title="Shuffle &amp; Surf">SHUF</button>
+            <button id="cbox-guide" class="cbox-btn" title="Open Era-Matching Guide">GUIDE</button>
+            <button id="cbox-pwr" class="cbox-btn cbox-pwr" title="Power">PWR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pop-Out Floating TV Remote Drawer -->
+      <aside class="remote-panel" id="remote-panel" aria-label="TV Remote Control" aria-hidden="true">
+        <div class="remote-header">
+          <span>REMOTE</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btn-power-toggle" class="rem-pwr" title="Power On/Off">PWR</button>
+            <button id="btn-remote-close" class="rem-close" title="Hide Remote (R)" aria-label="Close Remote">&times;</button>
+          </div>
+        </div>
+
+        <div class="remote-display">
+          <div class="rem-disp-top">
+            <span id="rem-ch">CH 80</span>
+            <span id="rem-era">1981–1989</span>
+          </div>
+          <div class="rem-disp-title" id="rem-title">MTV Launch: The First Four Hours</div>
+          <div class="rem-disp-time" id="rem-duration">4h 00m &bull; 1981</div>
+        </div>
+
+        <!-- Channel Rocker & Year Keypad -->
+        <div class="rem-section">
+          <div class="rem-label-row">
+            <span>YEAR CHANNELS</span>
+            <span id="rem-decade-label">80s</span>
+          </div>
+          <div class="rem-decade-grid" id="rem-year-grid"></div>
+          <div class="rem-rocker-row">
+            <button id="btn-ch-prev" class="rem-btn">CH &minus;</button>
+            <button id="btn-ch-next" class="rem-btn">CH +</button>
+          </div>
+          <div class="rem-row-2">
+            <button id="btn-last-ch" class="rem-btn" title="Previous Channel (L)">LAST CH</button>
+            <button id="btn-surf" class="rem-btn accent-btn" title="Random Year &amp; Moment (S)">SURF</button>
+          </div>
+        </div>
+
+        <!-- Tape Navigation -->
+        <div class="rem-section">
+          <div class="rem-label">TAPE</div>
+          <div class="rem-row-2">
+            <button id="btn-prev-tape" class="rem-btn">&laquo; PREV</button>
+            <button id="btn-next-tape" class="rem-btn">NEXT &raquo;</button>
+          </div>
+          <div class="rem-row-2">
+            <button id="btn-sync-live" class="rem-btn">LIVE SYNC</button>
+            <button id="btn-from-start" class="rem-btn">0:00</button>
+          </div>
+        </div>
+
+        <!-- Volume -->
+        <div class="rem-section">
+          <div class="rem-label-row">
+            <span>VOLUME</span>
+            <span id="vol-readout">70%</span>
+          </div>
+          <div class="rem-vol-row">
+            <button id="btn-mute" class="rem-btn mute-btn">MUTE</button>
+            <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="Volume" />
+          </div>
+        </div>
+
+        <a id="archive-link" class="rem-archive-link" href="https://archive.org" target="_blank" rel="noopener noreferrer">
+          SOURCE TAPE &nearr;
+        </a>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Unified Settings Hub Modal -->
+  <div class="modal-backdrop" id="service-modal" hidden>
+    <div class="service-dialog" role="dialog" aria-modal="true" aria-labelledby="service-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="service-heading">MUSICVISION SETTINGS</h2>
+          <p class="guide-sub">TV skin, CRT picture tuning, playback preferences &amp; library backup.</p>
+        </div>
+        <button id="btn-close-service" class="guide-close" aria-label="Close Settings">&times;</button>
+      </div>
+      <div class="settings-section-label">TV CABINET SKIN</div>
+      <div class="preset-row">
+        <button class="preset-btn skin-choice" data-skin="trinitron">TRINITRON</button>
+        <button class="preset-btn skin-choice" data-skin="wood">80s WOOD</button>
+        <button class="preset-btn skin-choice" data-skin="y2k">Y2K SILVER</button>
+        <button class="preset-btn" id="btn-fullscreen">FULLSCREEN</button>
+        <button class="preset-btn" id="btn-theater">HIDE REMOTE</button>
+      </div>
+      <div class="settings-section-label">PICTURE PRESETS</div>
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="clean">CLEAN</button>
+        <button class="preset-btn" data-preset="cable">90s CABLE</button>
+        <button class="preset-btn" data-preset="vhs">WORN VHS</button>
+        <button class="preset-btn" data-preset="latenight">LATE NIGHT</button>
+      </div>
+      <div class="knob-grid">
+        <label class="knob-row">
+          <span>BRIGHTNESS <strong id="lbl-bright">100%</strong></span>
+          <input type="range" id="fx-brightness" min="60" max="140" value="100" />
+        </label>
+        <label class="knob-row">
+          <span>CONTRAST <strong id="lbl-contrast">104%</strong></span>
+          <input type="range" id="fx-contrast" min="70" max="160" value="104" />
+        </label>
+        <label class="knob-row">
+          <span>COLOR / SAT <strong id="lbl-sat">108%</strong></span>
+          <input type="range" id="fx-saturation" min="0" max="180" value="108" />
+        </label>
+        <label class="knob-row">
+          <span>SCANLINES <strong id="lbl-scan">28%</strong></span>
+          <input type="range" id="fx-scanlines" min="0" max="75" value="28" />
+        </label>
+        <label class="knob-row">
+          <span>CRT BLUR / BLOOM <strong id="lbl-blur">0.0px</strong></span>
+          <input type="range" id="fx-blur" min="0" max="20" value="0" />
+        </label>
+        <label class="knob-row">
+          <span>WARMTH (SEPIA) <strong id="lbl-sepia">0%</strong></span>
+          <input type="range" id="fx-sepia" min="0" max="50" value="0" />
+        </label>
+      </div>
+      <div class="settings-section-label">EXPERIENCE &amp; SOUND</div>
+      <div class="preset-row">
+        <button id="btn-fx-crt" class="preset-btn active">CRT FX</button>
+        <button id="btn-fx-vhs" class="preset-btn">VHS TRACK</button>
+        <button id="btn-fx-flicker" class="preset-btn">FLICKER</button>
+        <button id="btn-fx-bumpers" class="preset-btn active">BUMPERS</button>
+        <button id="btn-play-bumper" class="preset-btn">AD BREAK</button>
+        <button id="btn-fx-ticker" class="preset-btn active">TICKER</button>
+        <button id="btn-fx-sfx" class="preset-btn active">TV SFX</button>
+        <button id="btn-fx-hum" class="preset-btn">TUBE HUM</button>
+        <button id="btn-fx-shuffle" class="preset-btn active">SHUFFLE</button>
+        <button id="btn-info-card" class="preset-btn">INFO CARD</button>
+        <button id="btn-autoflip" class="preset-btn">AUTO: OFF</button>
+        <button id="btn-sleep" class="preset-btn">SLEEP: OFF</button>
+      </div>
+      <div class="settings-section-label">LIBRARY &amp; SYNC</div>
+      <div class="preset-row">
+        <button id="btn-health-check" class="preset-btn">RESCAN TAPES</button>
+        <button id="btn-export-lib" class="preset-btn">EXPORT JSON</button>
+        <label class="preset-btn" style="cursor:pointer;">
+          IMPORT JSON
+          <input type="file" id="input-import-lib" accept="application/json" hidden />
+        </label>
+      </div>
+      <div id="health-summary" class="health-summary" hidden></div>
+    </div>
+  </div>
+
+  <!-- Cable TV Guide / Bookmarks / Add Tape Modal -->
+  <div class="modal-backdrop" id="guide-modal" hidden>
+    <div class="guide-dialog" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="guide-heading">MUSICVISION CABLE GUIDE</h2>
+          <p class="guide-sub">Live schedule, full tape library, saved moments &amp; custom tape search.</p>
+        </div>
+        <button id="btn-close-guide" class="guide-close" aria-label="Close Guide">&times;</button>
+      </div>
+      <div class="guide-tabs" id="guide-tabs"></div>
+      <div class="guide-body" id="guide-list"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Overlay (? key) -->
+  <div class="modal-backdrop" id="shortcuts-modal" hidden>
+    <div class="service-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="shortcuts-heading">KEYBOARD SHORTCUTS</h2>
+          <p class="guide-sub">Press <strong>?</strong> anytime to toggle this quick reference.</p>
+        </div>
+        <button id="btn-close-shortcuts" class="guide-close" aria-label="Close Shortcuts">&times;</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div><kbd>8</kbd><kbd>1</kbd> .. <kbd>0</kbd><kbd>9</kbd><span>Jump to exact year channel</span></div>
+        <div><kbd>&uarr;</kbd> / <kbd>&darr;</kbd> or <kbd>K</kbd>/<kbd>J</kbd><span>Channel up / down</span></div>
+        <div><kbd>L</kbd><span>Last channel</span></div>
+        <div><kbd>S</kbd><span>Surf random year &amp; moment</span></div>
+        <div><kbd>N</kbd><span>Next tape in current year</span></div>
+        <div><kbd>G</kbd><span>Open era-matched TV Guide</span></div>
+        <div><kbd>B</kbd><span>Bookmark current moment</span></div>
+        <div><kbd>I</kbd><span>Pop-Up year MTV News fact</span></div>
+        <div><kbd>X</kbd><span>Toggle Couch Mode</span></div>
+        <div><kbd>T</kbd><span>Hide / show remote</span></div>
+        <div><kbd>C</kbd><span>Toggle CRT FX</span></div>
+        <div><kbd>M</kbd><span>Mute / unmute</span></div>
+        <div><kbd>F</kbd> or Dbl-Click<span>Fullscreen</span></div>
+        <div><kbd>Space</kbd><span>Play / pause</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/channels.js"></script>
+  <script src="data/commercials.js"></script>
+  <script src="data/ticker.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
