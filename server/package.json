@@ -1,0 +1,13 @@
+{
+  "name": "musicvision-sync-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight WebSocket Watch Party relay for MusicVision",
+  "main": "sync-server.js",
+  "scripts": {
+    "start": "node sync-server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

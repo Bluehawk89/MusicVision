@@ -16,7 +16,8 @@
     mixtape: "mv_mixtape_v5",
     prefs: "mv_prefs_v6",
     discovered: "mv_discovered_v8",
-    tutorialSeen: "mv_tutorial_seen_v1"
+    tutorialSeen: "mv_tutorial_seen_v1",
+    syncUrl: "mv_sync_url_v1"
   };
 
   const SKINS = [
@@ -189,6 +190,7 @@
     btnCloseTutorial: document.getElementById("btn-close-tutorial"),
     btnTutorialGotIt: document.getElementById("btn-tutorial-gotit"),
     btnShowTutorial: document.getElementById("btn-show-tutorial"),
+    inputSyncUrl: document.getElementById("input-sync-url"),
     btnFxShuffle: document.getElementById("btn-fx-shuffle"),
     btnFxTicker: document.getElementById("btn-fx-ticker"),
     eraTicker: document.getElementById("era-ticker"),
@@ -670,6 +672,7 @@
     el.tuningBadge.classList.add("visible");
     flashOSDAndLowerThird();
     saveResumeState();
+    sendRoomUpdate();
 
     if (state.playbackMode === "embed") {
       loadEmbed(br.id, startSec);
@@ -892,6 +895,92 @@
     showToast("★ BOOKMARK SAVED");
   }
 
+    // Live WebSocket Watch Party room sync (optional relay server)
+    let syncWs = null;
+    let syncRoom = null;
+    let applyingRemoteSync = false;
+
+    function getSyncUrl() {
+      return (localStorage.getItem(STORAGE_KEYS.syncUrl) || "").trim().replace(/\/+$/, "");
+    }
+
+    function sendRoomUpdate() {
+      if (!syncWs || syncWs.readyState !== 1 || applyingRemoteSync || !state.poweredOn) return;
+      const ch = currentChannel();
+      const br = currentBroadcast();
+      syncWs.send(JSON.stringify({
+        type: "update",
+        ch: ch.id,
+        id: br.id,
+        t: state.activeEngine === "direct" ? Math.floor(el.video.currentTime || 0) : 0,
+        playing: state.activeEngine === "direct" ? !el.video.paused : true
+      }));
+    }
+
+    function connectSyncRoom(roomId) {
+      const base = getSyncUrl();
+      if (!base || !roomId) return;
+      const wsBase = base.replace(/^http/i, "ws");
+      syncRoom = roomId;
+      try { if (syncWs) syncWs.close(); } catch (_) {}
+      try {
+        syncWs = new WebSocket(`${wsBase}?room=${encodeURIComponent(roomId)}`);
+      } catch (_) {
+        return;
+      }
+      syncWs.addEventListener("open", () => {
+        showToast(`ROOM LIVE: ${roomId}`);
+      });
+      syncWs.addEventListener("message", (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "viewers") {
+            showToast(`WATCH PARTY: ${msg.viewers} VIEWERS`);
+            return;
+          }
+          if (msg.type !== "sync") return;
+          applyingRemoteSync = true;
+          const chIdx = channels.findIndex((c) => c.id === msg.ch);
+          if (chIdx !== -1) {
+            const ch = channels[chIdx];
+            const brIdx = msg.id ? Math.max(0, ch.broadcasts.findIndex((b) => b.id === msg.id)) : 0;
+            const sameTape = chIdx === state.channelIndex && brIdx === state.broadcastIndex && state.poweredOn;
+            if (!sameTape) {
+              if (!state.poweredOn) powerOn(chIdx, brIdx, msg.t || 0);
+              else tuneBroadcast(chIdx, brIdx, msg.t || 0, false);
+            } else if (state.activeEngine === "direct" && el.video.duration) {
+              if (Math.abs((el.video.currentTime || 0) - (msg.t || 0)) > 2.5) {
+                el.video.currentTime = Math.min(el.video.duration - 2, msg.t || 0);
+              }
+              if (msg.playing && el.video.paused) el.video.play().catch(() => {});
+              if (!msg.playing && !el.video.paused) el.video.pause();
+            }
+          }
+          setTimeout(() => { applyingRemoteSync = false; }, 450);
+        } catch (_) {
+          applyingRemoteSync = false;
+        }
+      });
+      syncWs.addEventListener("close", () => {
+        syncWs = null;
+      });
+    }
+
+    if (el.inputSyncUrl) {
+      el.inputSyncUrl.value = getSyncUrl();
+      el.inputSyncUrl.addEventListener("change", () => {
+        const val = el.inputSyncUrl.value.trim();
+        try { localStorage.setItem(STORAGE_KEYS.syncUrl, val); } catch (_) {}
+        showToast(val ? "SYNC SERVER SAVED" : "SYNC SERVER CLEARED");
+        if (val && syncRoom) connectSyncRoom(syncRoom);
+      });
+    }
+
+    // Broadcast live play/pause/seek events when in a connected Watch Party room
+    el.video.addEventListener("play", sendRoomUpdate);
+    el.video.addEventListener("pause", sendRoomUpdate);
+    el.video.addEventListener("seeked", sendRoomUpdate);
+
   // Watch Party Live-Sync Shareable Link (?ch=...&id=<archiveId>&t=...&sync=<unix>)
   async function copyShareLink() {
     audio.playBeep();
@@ -905,9 +994,15 @@
     url.searchParams.set("t", String(t));
     url.searchParams.set("sync", String(syncEpoch));
     url.searchParams.delete("tape");
+    if (getSyncUrl()) {
+      const room = syncRoom || `mv-${Math.random().toString(36).slice(2, 7)}`;
+      url.searchParams.set("room", room);
+      if (!syncWs) connectSyncRoom(room);
+      sendRoomUpdate();
+    }
     try {
       await navigator.clipboard.writeText(url.toString());
-      showToast("WATCH PARTY LINK COPIED!");
+      showToast(getSyncUrl() ? "LIVE ROOM LINK COPIED!" : "WATCH PARTY LINK COPIED!");
     } catch (_) {
       prompt("Copy this live-sync Watch Party link:", url.toString());
     }
@@ -2030,6 +2125,15 @@
   // Register lightweight PWA service worker
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Auto-connect to live Watch Party room if ?room= is present and a sync server URL is saved
+  const roomParam = params.get("room");
+  if (roomParam) {
+    syncRoom = roomParam;
+    if (getSyncUrl()) {
+      setTimeout(() => connectSyncRoom(roomParam), 600);
+    }
   }
 
   // Silently rescan Archive.org on every refresh for valid links & new decade content
