@@ -80,6 +80,8 @@
     shuffleOn: savedPrefs.shuffleOn !== undefined ? savedPrefs.shuffleOn : true,
     tickerOn: savedPrefs.tickerOn !== undefined ? savedPrefs.tickerOn : true,
     bumpersOn: savedPrefs.bumpersOn !== undefined ? savedPrefs.bumpersOn : true,
+    dateStampOn: Boolean(savedPrefs.dateStampOn),
+    fastStartOn: Boolean(savedPrefs.fastStartOn),
     couchMode: false,
     sfxOn: true,
     humOn: false,
@@ -167,6 +169,9 @@
     btnSleep: document.getElementById("btn-sleep"),
     btnFxFlicker: document.getElementById("btn-fx-flicker"),
     btnFxBumpers: document.getElementById("btn-fx-bumpers"),
+    btnFxDateStamp: document.getElementById("btn-fx-datestamp"),
+    btnFxFastStart: document.getElementById("btn-fx-faststart"),
+    vhsDateStamp: document.getElementById("vhs-date-stamp"),
     btnPlayBumper: document.getElementById("btn-play-bumper"),
     btnHealthCheck: document.getElementById("btn-health-check"),
     healthSummary: document.getElementById("health-summary"),
@@ -279,7 +284,16 @@
 
   function updateClock() {
     const d = new Date();
-    el.osdClock.textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const tStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    el.osdClock.textContent = tStr;
+    if (el.vhsDateStamp) {
+      const ch = currentChannel();
+      const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      const hr12 = d.getHours() % 12 || 12;
+      const ampm = d.getHours() >= 12 ? "PM" : "AM";
+      el.vhsDateStamp.textContent = `${months[d.getMonth()]} ${d.getDate()} ${ch.year || 1981}  ${hr12}:${String(d.getMinutes()).padStart(2, "0")} ${ampm}`;
+      el.vhsDateStamp.hidden = !state.dateStampOn;
+    }
   }
 
   // Cabinet Skin
@@ -369,7 +383,9 @@
       flickerFx: state.flickerFx,
       shuffleOn: state.shuffleOn,
       tickerOn: state.tickerOn,
-      bumpersOn: state.bumpersOn
+      bumpersOn: state.bumpersOn,
+      dateStampOn: state.dateStampOn,
+      fastStartOn: state.fastStartOn
     });
   }
 
@@ -590,6 +606,14 @@
     updateReadouts();
     el.ledSig.classList.remove("locked");
 
+    if (playBumper && state.poweredOn) {
+      const isDigi = ch.decadeGroup === "2000s";
+      el.screen.classList.remove("analog-flip", "digital-flip");
+      void el.screen.offsetWidth;
+      el.screen.classList.add(isDigi ? "digital-flip" : "analog-flip");
+      setTimeout(() => el.screen.classList.remove("analog-flip", "digital-flip"), 320);
+    }
+
     if (playBumper && state.poweredOn && state.bumpersOn) {
       audio.playClick();
       audio.playStaticBurst(540);
@@ -702,11 +726,15 @@
     }
     const chIdx = Math.floor(Math.random() * channels.length);
     const ch = channels[chIdx];
-    const brIdx = Math.floor(Math.random() * ch.broadcasts.length);
-    const br = ch.broadcasts[brIdx];
-    const maxStart = Math.max(0, (br.durationSec || 3600) - 300);
+    let pool = ch.broadcasts.map((b, i) => ({ b, i }));
+    if (state.fastStartOn) {
+      const fast = pool.filter(({ b }) => !b.durationLabel?.includes("GB") || parseFloat(b.durationLabel) < 2.0);
+      if (fast.length) pool = fast;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const maxStart = Math.max(0, (pick.b.durationSec || 3600) - 300);
     const randSec = Math.floor(Math.random() * maxStart);
-    tuneBroadcast(chIdx, brIdx, randSec, true);
+    tuneBroadcast(chIdx, pick.i, randSec, true);
     showToast(`SURF → ${ch.label} @ ${formatTime(randSec)}`);
   }
 
@@ -836,20 +864,22 @@
     showToast("★ BOOKMARK SAVED");
   }
 
-  // Shareable Deep Link
+  // Watch Party Live-Sync Shareable Link (?ch=...&tape=...&t=...&sync=<unix>)
   async function copyShareLink() {
     audio.playBeep();
     const ch = currentChannel();
     const t = state.activeEngine === "direct" ? Math.floor(el.video.currentTime || 0) : 0;
+    const syncEpoch = Math.floor(Date.now() / 1000);
     const url = new URL(window.location.href);
     url.searchParams.set("ch", ch.id);
     url.searchParams.set("tape", String(state.broadcastIndex));
     url.searchParams.set("t", String(t));
+    url.searchParams.set("sync", String(syncEpoch));
     try {
       await navigator.clipboard.writeText(url.toString());
-      showToast("LINK COPIED!");
+      showToast("WATCH PARTY LINK COPIED!");
     } catch (_) {
-      prompt("Copy this MusicVision link:", url.toString());
+      prompt("Copy this live-sync Watch Party link:", url.toString());
     }
   }
 
@@ -872,6 +902,7 @@
 
     const fixedTabs = [
       { id: "onnow", label: "📺 ALL YEARS" },
+      { id: "blocks", label: "🎬 BLOCKS" },
       { id: "d-80s", label: "80s (81–89)" },
       { id: "d-90s", label: "90s (90–99)" },
       { id: "d-2000s", label: "00s (00–09)" },
@@ -893,7 +924,55 @@
 
     el.guideList.innerHTML = "";
 
+    if (tabId === "blocks") {
+      const BLOCK_DEFS = [
+        { name: "Headbangers & Rock Night", sub: "Metal, hard rock & late-80s/90s loud blocks", match: ["headbangers", "metal", "slayer", "metallica", "superock", "rock", "vines"] },
+        { name: "120 Minutes / Alternative", sub: "Indie, grunge, post-punk & alt-rock marathons", match: ["120 minutes", "dreamtime", "alternative", "primus", "goo goo"] },
+        { name: "MTV Unplugged Marathon", sub: "Intimate acoustic live performances", match: ["unplugged"] },
+        { name: "Yo! MTV Raps / Hip-Hop", sub: "Classic golden-era hip-hop broadcasts", match: ["yo!", "raps", "outkast"] },
+        { name: "TRL & VMAs Specials", sub: "Awards shows, countdowns & Times Square live", match: ["trl", "vma", "video music awards", "movie awards", "ema"] },
+        { name: "Spring Break & Late-Night", sub: "Beach specials, AMP electronic & overnight TV", match: ["spring break", "amp", "after hours", "dancefloor", "europe"] }
+      ];
+      const grid = document.createElement("div");
+      grid.className = "block-card-grid";
+      BLOCK_DEFS.forEach((blk) => {
+        const matches = [];
+        channels.forEach((ch, chIdx) => {
+          ch.broadcasts.forEach((b, brIdx) => {
+            const hay = `${b.title} ${b.hostOrBlock} ${b.notes}`.toLowerCase();
+            if (blk.match.some((k) => hay.includes(k))) {
+              matches.push({ chIdx, brIdx, ch, b });
+            }
+          });
+        });
+        const card = document.createElement("div");
+        card.className = "block-card";
+        card.innerHTML = `
+          <div class="block-card-title">${blk.name}</div>
+          <div class="block-card-sub">${blk.sub}</div>
+          <div class="block-card-count">${matches.length} MATCHING TAPES &bull; CLICK TO TUNE</div>
+        `;
+        card.addEventListener("click", () => {
+          if (!matches.length) return showToast("NO TAPES IN BLOCK");
+          const pick = matches[Math.floor(Math.random() * matches.length)];
+          el.guideModal.hidden = true;
+          if (!state.poweredOn) powerOn(pick.chIdx, pick.brIdx, 0);
+          else tuneBroadcast(pick.chIdx, pick.brIdx, 0, true);
+          showToast(`BLOCK: ${blk.name.toUpperCase()}`);
+        });
+        grid.appendChild(card);
+      });
+      el.guideList.appendChild(grid);
+      return;
+    }
+
     if (tabId === "onnow" || tabId.startsWith("d-")) {
+      const nowD = new Date();
+      const m0 = nowD.getHours();
+      const hdr = document.createElement("div");
+      hdr.className = "epg-timeline-hdr";
+      hdr.innerHTML = `<span>CHANNEL</span><span>ON NOW (${String(m0).padStart(2,"0")}:00) &mdash; +30 MIN</span><span>UP NEXT (+60 MIN)</span>`;
+      el.guideList.appendChild(hdr);
       const filterDecade = tabId.startsWith("d-") ? tabId.slice(2) : null;
       channels.forEach((ch, chIdx) => {
         if (filterDecade && ch.decadeGroup !== filterDecade) return;
@@ -1242,6 +1321,24 @@
     state.bumpersOn = !state.bumpersOn;
     el.btnFxBumpers.textContent = state.bumpersOn ? "BUMPERS: ON" : "BUMPERS: OFF";
     el.btnFxBumpers.classList.toggle("active", state.bumpersOn);
+  });
+
+  el.btnFxDateStamp?.addEventListener("click", () => {
+    audio.playBeep();
+    state.dateStampOn = !state.dateStampOn;
+    el.btnFxDateStamp.textContent = state.dateStampOn ? "VHS STAMP: ON" : "VHS STAMP";
+    el.btnFxDateStamp.classList.toggle("active", state.dateStampOn);
+    updateClock();
+    savePrefs();
+  });
+
+  el.btnFxFastStart?.addEventListener("click", () => {
+    audio.playBeep();
+    state.fastStartOn = !state.fastStartOn;
+    el.btnFxFastStart.textContent = state.fastStartOn ? "FAST START: ON" : "FAST START";
+    el.btnFxFastStart.classList.toggle("active", state.fastStartOn);
+    showToast(state.fastStartOn ? "FAST START: <2GB FIRST" : "FAST START OFF");
+    savePrefs();
   });
 
   // Live Archive.org Per-Decade Rescan (runs automatically on every page refresh)
@@ -1644,15 +1741,15 @@
     if (e.target === el.shortcutsModal) el.shortcutsModal.hidden = true;
   });
 
-  function playVintageAdBreak(thenCallback) {
+  function playVintageAdBreak(thenCallback, remaining = 1) {
     const dec = currentChannel().decadeGroup || "90s";
     const pool = (window.MUSICVISION_COMMERCIALS && window.MUSICVISION_COMMERCIALS[dec]) || [];
-    if (!pool.length) {
+    if (!pool.length || remaining <= 0) {
       thenCallback?.();
       return;
     }
     const clip = pool[Math.floor(Math.random() * pool.length)];
-    showToast(`STATION ID: ${clip.title}`);
+    showToast(`AD BREAK: ${clip.title}`);
     el.tuningBadge.classList.remove("visible");
     el.body.classList.remove("mode-embed");
     el.video.src = clip.url;
@@ -1661,7 +1758,8 @@
     const finish = () => {
       el.video.removeEventListener("ended", finish);
       el.video.removeEventListener("error", finish);
-      thenCallback?.();
+      if (remaining > 1) playVintageAdBreak(thenCallback, remaining - 1);
+      else thenCallback?.();
     };
     el.video.addEventListener("ended", finish, { once: true });
     el.video.addEventListener("error", finish, { once: true });
@@ -1674,13 +1772,13 @@
       state.poweredOn = true;
       el.powerOverlay.classList.add("hidden");
     }
-    playVintageAdBreak(() => tuneBroadcast(state.channelIndex, state.broadcastIndex, 0, false));
+    playVintageAdBreak(() => tuneBroadcast(state.channelIndex, state.broadcastIndex, 0, false), 2);
   });
 
   el.video.addEventListener("ended", () => {
     if (!state.poweredOn) return;
     if (state.bumpersOn) {
-      playVintageAdBreak(() => tuneBroadcast(state.channelIndex, state.broadcastIndex + 1, 0, true));
+      playVintageAdBreak(() => tuneBroadcast(state.channelIndex, state.broadcastIndex + 1, 0, true), 2);
     } else {
       tuneBroadcast(state.channelIndex, state.broadcastIndex + 1, 0, true);
     }
@@ -1760,18 +1858,50 @@
     }
   });
 
-  // Check URL deep link (?ch=...&tape=...&t=...)
+  // Check URL deep link & Watch Party Live-Sync (?ch=...&tape=...&t=...&sync=<unix>)
   const params = new URLSearchParams(window.location.search);
   if (params.has("ch")) {
     const chIdx = channels.findIndex((c) => c.id === params.get("ch"));
     if (chIdx !== -1) {
       state.channelIndex = chIdx;
+      let startT = Math.max(0, parseInt(params.get("t") || "0", 10) || 0);
+      const syncEpoch = parseInt(params.get("sync") || "0", 10) || 0;
+      if (syncEpoch > 0) {
+        const elapsed = Math.max(0, Math.floor(Date.now() / 1000) - syncEpoch);
+        startT += elapsed;
+        setTimeout(() => showToast("LIVE SYNCED WITH FRIEND"), 900);
+      }
       state.pendingDeepLink = {
         chIdx,
         brIdx: Math.max(0, parseInt(params.get("tape") || "0", 10) || 0),
-        t: Math.max(0, parseInt(params.get("t") || "0", 10) || 0)
+        t: startT
       };
     }
+  }
+
+  // Mobile touch swipe left/right on CRT screen to flip channels
+  let touchStartX = 0;
+  el.screen.addEventListener("touchstart", (e) => {
+    touchStartX = e.touches?.[0]?.clientX || 0;
+  }, { passive: true });
+  el.screen.addEventListener("touchend", (e) => {
+    if (!state.poweredOn) return;
+    const endX = e.changedTouches?.[0]?.clientX || 0;
+    const dx = endX - touchStartX;
+    if (Math.abs(dx) > 65) {
+      if (dx < 0) el.btnChNext.click();
+      else el.btnChPrev.click();
+    }
+  }, { passive: true });
+
+  // Restore saved visual preferences on startup
+  if (el.btnFxDateStamp) {
+    el.btnFxDateStamp.textContent = state.dateStampOn ? "VHS STAMP: ON" : "VHS STAMP";
+    el.btnFxDateStamp.classList.toggle("active", state.dateStampOn);
+  }
+  if (el.btnFxFastStart) {
+    el.btnFxFastStart.textContent = state.fastStartOn ? "FAST START: ON" : "FAST START";
+    el.btnFxFastStart.classList.toggle("active", state.fastStartOn);
   }
 
   // Persist preference changes
