@@ -1968,22 +1968,6 @@
   el.btnFxTicker?.addEventListener("click", savePrefs);
   el.cboxTicker?.addEventListener("click", savePrefs);
 
-  // First-visit tutorial modal (shows once, always reopenable in Settings)
-  const closeTutorial = () => {
-    if (el.tutorialModal) el.tutorialModal.hidden = true;
-    try { localStorage.setItem(STORAGE_KEYS.tutorialSeen, "1"); } catch (_) {}
-  };
-  el.btnCloseTutorial?.addEventListener("click", closeTutorial);
-  el.btnTutorialGotIt?.addEventListener("click", closeTutorial);
-  el.tutorialModal?.addEventListener("click", (e) => {
-    if (e.target === el.tutorialModal) closeTutorial();
-  });
-  el.btnShowTutorial?.addEventListener("click", () => {
-    audio.playBeep();
-    el.serviceModal.hidden = true;
-    if (el.tutorialModal) el.tutorialModal.hidden = false;
-  });
-
   // Restore saved visual preferences on startup
   el.body.classList.toggle("crt-enabled", state.crtFx);
   el.btnFxCrt.classList.toggle("active", state.crtFx);
