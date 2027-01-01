@@ -166,6 +166,7 @@
     btnShare: document.getElementById("btn-share"),
     btnSpeed: document.getElementById("btn-speed"),
     btnPip: document.getElementById("btn-pip"),
+    btnCast: document.getElementById("btn-cast"),
     yearStrip: document.getElementById("year-strip"),
     remYearGrid: document.getElementById("rem-year-grid"),
     remDecadeLabel: document.getElementById("rem-decade-label"),
@@ -612,7 +613,7 @@
     updateReadouts();
   }
 
-  async function tuneBroadcast(channelIdx, broadcastIdx, startSec = 0, playBumper = true) {
+  async function tuneBroadcast(channelIdx, broadcastIdx, startSec = 0, playBumper = true, syncBase = null) {
     const token = ++state.tuningToken;
     const nextIdx = (channelIdx + channels.length) % channels.length;
     if (nextIdx !== state.channelIndex) {
@@ -698,8 +699,14 @@
 
     el.video.addEventListener("loadedmetadata", () => {
       if (token !== state.tuningToken) return;
-      if (startSec > 5 && el.video.duration && startSec < el.video.duration - 15) {
-        el.video.currentTime = startSec;
+      let targetSec = startSec;
+      if (syncBase && syncBase.epoch > 0) {
+        targetSec = syncBase.baseT + Math.max(0, Math.floor(Date.now() / 1000) - syncBase.epoch);
+      }
+      if (targetSec > 5 && el.video.duration && targetSec < el.video.duration - 15) {
+        el.video.currentTime = targetSec;
+      } else if (targetSec > 5 && el.video.duration) {
+        el.video.currentTime = targetSec % Math.max(1, Math.floor(el.video.duration - 15));
       }
       el.tuningBadge.classList.remove("visible");
       el.ledSig.classList.add("locked");
@@ -779,7 +786,7 @@
     } else if (state.pendingDeepLink) {
       const dl = state.pendingDeepLink;
       state.pendingDeepLink = null;
-      tuneBroadcast(dl.chIdx, dl.brIdx, dl.t, true);
+      tuneBroadcast(dl.chIdx, dl.brIdx, dl.t, true, dl.syncBase || null);
     } else {
       const slot = getLiveBroadcastSlot(channels[startChannelIdx] || channels[0]);
       tuneBroadcast(startChannelIdx, slot.index, slot.startSec, true);
@@ -885,17 +892,19 @@
     showToast("★ BOOKMARK SAVED");
   }
 
-  // Watch Party Live-Sync Shareable Link (?ch=...&tape=...&t=...&sync=<unix>)
+  // Watch Party Live-Sync Shareable Link (?ch=...&id=<archiveId>&t=...&sync=<unix>)
   async function copyShareLink() {
     audio.playBeep();
     const ch = currentChannel();
+    const br = currentBroadcast();
     const t = state.activeEngine === "direct" ? Math.floor(el.video.currentTime || 0) : 0;
     const syncEpoch = Math.floor(Date.now() / 1000);
     const url = new URL(window.location.href);
     url.searchParams.set("ch", ch.id);
-    url.searchParams.set("tape", String(state.broadcastIndex));
+    url.searchParams.set("id", br.id);
     url.searchParams.set("t", String(t));
     url.searchParams.set("sync", String(syncEpoch));
+    url.searchParams.delete("tape");
     try {
       await navigator.clipboard.writeText(url.toString());
       showToast("WATCH PARTY LINK COPIED!");
@@ -1327,6 +1336,26 @@
     } catch (_) {
       showToast("PIP UNAVAILABLE");
     }
+  });
+
+  el.btnCast?.addEventListener("click", async () => {
+    audio.playBeep();
+    if (state.activeEngine !== "direct") {
+      return showToast("CAST: USE BROWSER MENU → CAST TAB");
+    }
+    try {
+      if (typeof el.video.webkitShowPlaybackTargetPicker === "function") {
+        el.video.webkitShowPlaybackTargetPicker();
+        return;
+      }
+      if (el.video.remote && typeof el.video.remote.prompt === "function") {
+        await el.video.remote.prompt();
+        return;
+      }
+    } catch (_) {}
+    // Fallback: toggle native controls so the user can cast or right-click Cast cleanly
+    el.video.controls = !el.video.controls;
+    showToast(el.video.controls ? "NATIVE CONTROLS ON — RIGHT-CLICK → CAST" : "NATIVE CONTROLS OFF");
   });
 
   el.btnFxFlicker.addEventListener("click", () => {
@@ -1897,25 +1926,28 @@
     }
   });
 
-  // Check URL deep link & Watch Party Live-Sync (?ch=...&tape=...&t=...&sync=<unix>)
+  // Check URL deep link & Watch Party Live-Sync (?ch=...&id=<archiveId>&t=...&sync=<unix>)
   const params = new URLSearchParams(window.location.search);
-  if (params.has("ch")) {
-    const chIdx = channels.findIndex((c) => c.id === params.get("ch"));
-    if (chIdx !== -1) {
-      state.channelIndex = chIdx;
-      let startT = Math.max(0, parseInt(params.get("t") || "0", 10) || 0);
-      const syncEpoch = parseInt(params.get("sync") || "0", 10) || 0;
-      if (syncEpoch > 0) {
-        const elapsed = Math.max(0, Math.floor(Date.now() / 1000) - syncEpoch);
-        startT += elapsed;
-        setTimeout(() => showToast("LIVE SYNCED WITH FRIEND"), 900);
-      }
-      state.pendingDeepLink = {
-        chIdx,
-        brIdx: Math.max(0, parseInt(params.get("tape") || "0", 10) || 0),
-        t: startT
-      };
+  const hasDeepLink = params.has("ch") || params.has("id");
+  if (hasDeepLink) {
+    const chIdx = Math.max(0, channels.findIndex((c) => c.id === params.get("ch")));
+    const ch = channels[chIdx];
+    const targetId = params.get("id");
+    let brIdx = 0;
+    if (targetId) {
+      const foundIdx = ch.broadcasts.findIndex((b) => b.id === targetId);
+      brIdx = foundIdx !== -1 ? foundIdx : 0;
+    } else {
+      brIdx = Math.max(0, parseInt(params.get("tape") || "0", 10) || 0);
     }
+    state.channelIndex = chIdx;
+    const baseT = Math.max(0, parseInt(params.get("t") || "0", 10) || 0);
+    const syncEpoch = parseInt(params.get("sync") || "0", 10) || 0;
+    const syncBase = syncEpoch > 0 ? { baseT, epoch: syncEpoch } : null;
+    if (syncBase) {
+      setTimeout(() => showToast("WATCH PARTY SYNC READY"), 900);
+    }
+    state.pendingDeepLink = { chIdx, brIdx, t: baseT, syncBase };
   }
 
   // Mobile touch swipe left/right on CRT screen to flip channels
@@ -1985,8 +2017,8 @@
   el.volumeSlider.value = String(Math.round(state.volume * 100));
   el.volReadout.textContent = `${Math.round(state.volume * 100)}%`;
 
-  // Initialize (shuffle playlists for fresh live-TV feel on every visit)
-  shuffleAllPlaylists();
+  // Initialize (shuffle playlists for fresh live-TV feel, except when joining a Watch Party link)
+  if (!state.pendingDeepLink) shuffleAllPlaylists();
   applySkin();
   applyPictureSettings();
   applyTheme();
@@ -2003,8 +2035,8 @@
   // Silently rescan Archive.org on every refresh for valid links & new decade content
   setTimeout(() => runArchiveRescan(true), 1200);
 
-  // Show one-time welcome tutorial on first visit
-  if (!localStorage.getItem(STORAGE_KEYS.tutorialSeen) && el.tutorialModal) {
+  // Show one-time welcome tutorial on first visit (skip if joining a Watch Party link)
+  if (!state.pendingDeepLink && !localStorage.getItem(STORAGE_KEYS.tutorialSeen) && el.tutorialModal) {
     setTimeout(() => { el.tutorialModal.hidden = false; }, 350);
   }
 })();
