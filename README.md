@@ -101,6 +101,14 @@ MusicVision/
 
 ---
 
+## About & AI Disclosure
+
+This is a **passion/hobby project built by a nostalgic human** who just misses flipping on a glowing CRT TV and stumbling into late-night music videos, weird bumpers, and old commercials.
+
+In the spirit of transparency: AI assistance was used to help write code, organize metadata, generate the local retro UI assets (channel cards, test pattern, and synthesized CRT/tuner WAV sound effects), and polish the documentation — guided, tested, and curated by a real person.
+
+---
+
 ## Notes
 
 - All user data (bookmarks, custom Mixtapes, imported sources, cabinet skin, picture settings, and preferences) is stored **locally in your browser's `localStorage`** and can be backed up or restored via **`⚙ → EXPORT JSON / IMPORT JSON`**.
