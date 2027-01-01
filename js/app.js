@@ -591,9 +591,9 @@
         const aIsH264 = (a.format || "").toLowerCase().includes("h.264") ? 1 : 0;
         const bIsH264 = (b.format || "").toLowerCase().includes("h.264") ? 1 : 0;
         if (aIsH264 !== bIsH264) return bIsH264 - aIsH264;
-        // Prefer smaller web-friendly stream for smoother casting & faster startup
+        // Prefer highest quality in normal browser playback; smallest valid file only when FAST START is on
         if (state.fastStartOn) return (Number(a.size) || 0) - (Number(b.size) || 0);
-        return (Number(a.size) || 0) - (Number(b.size) || 0);
+        return (Number(b.size) || 0) - (Number(a.size) || 0);
       });
       const chosen = pool[0];
       const encodedName = chosen.name.split("/").map(encodeURIComponent).join("/");
