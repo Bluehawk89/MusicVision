@@ -86,6 +86,7 @@
     sfxOn: true,
     humOn: false,
     theaterMode: false,
+    autoSkin: (localStorage.getItem(STORAGE_KEYS.skin) || "auto") === "auto",
     skinIndex: Math.max(0, SKINS.findIndex((s) => s.id === localStorage.getItem(STORAGE_KEYS.skin))),
     picture: { ...PICTURE_PRESETS.cable, ...loadJSON(STORAGE_KEYS.picture, {}) },
     bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
@@ -296,16 +297,25 @@
     }
   }
 
-  // Cabinet Skin
+  // Cabinet Skin (auto-matches decade by default, or lock any TV skin + decade combo)
+  function getDecadeSkinId(decadeGroup) {
+    if (decadeGroup === "80s") return "wood";
+    if (decadeGroup === "2000s") return "y2k";
+    return "trinitron";
+  }
+
   function applySkin() {
-    const skin = SKINS[state.skinIndex] || SKINS[0];
+    const ch = currentChannel();
+    const targetId = state.autoSkin ? getDecadeSkinId(ch.decadeGroup) : (SKINS[state.skinIndex]?.id || "trinitron");
+    const skin = SKINS.find((s) => s.id === targetId) || SKINS[0];
     el.body.classList.remove("skin-trinitron", "skin-wood", "skin-y2k");
     el.body.classList.add(`skin-${skin.id}`);
     el.bezelBrand.textContent = skin.brand;
     document.querySelectorAll(".skin-choice").forEach((b) => {
-      b.classList.toggle("active", b.dataset.skin === skin.id);
+      const isActive = state.autoSkin ? b.dataset.skin === "auto" : b.dataset.skin === skin.id;
+      b.classList.toggle("active", isActive);
     });
-    try { localStorage.setItem(STORAGE_KEYS.skin, skin.id); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEYS.skin, state.autoSkin ? "auto" : skin.id); } catch (_) {}
   }
 
   // Service Menu Live Picture Filters
@@ -497,6 +507,7 @@
     el.body.classList.remove("theme-80s", "theme-90s", "theme-2000s");
     el.body.classList.add(ch.themeClass);
     el.bugLabel.textContent = ch.year ? String(ch.year) : ch.number;
+    if (state.autoSkin) applySkin();
     renderYearControls();
     updateCableBox();
     updateTicker();
@@ -1551,9 +1562,16 @@
   document.querySelectorAll(".skin-choice").forEach((btn) => {
     btn.addEventListener("click", () => {
       audio.playBeep();
-      state.skinIndex = Math.max(0, SKINS.findIndex((s) => s.id === btn.dataset.skin));
-      applySkin();
-      showToast(`SKIN: ${SKINS[state.skinIndex].label}`);
+      if (btn.dataset.skin === "auto") {
+        state.autoSkin = true;
+        applySkin();
+        showToast("SKIN: AUTO ERA");
+      } else {
+        state.autoSkin = false;
+        state.skinIndex = Math.max(0, SKINS.findIndex((s) => s.id === btn.dataset.skin));
+        applySkin();
+        showToast(`SKIN: ${SKINS[state.skinIndex].label} (LOCKED)`);
+      }
     });
   });
 
