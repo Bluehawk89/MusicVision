@@ -580,14 +580,20 @@
         state.metadataCache.set(archiveId, null);
         return null;
       }
-      // Prefer h.264 MP4s and avoid tiny DVD menu clips (< 20 MB) when full broadcasts exist
+      // Prefer Archive.org's standardized .ia.mp4 (H.264 + AAC, best for Chromecast/AirPlay & browsers)
+      // and skip tiny DVD menu clips (< 20 MB) when full broadcasts exist
       const big = candidates.filter((f) => (Number(f.size) || 0) > 20 * 1024 * 1024);
       const pool = big.length ? big : candidates;
       pool.sort((a, b) => {
+        const aIsIa = (a.name || "").toLowerCase().endsWith(".ia.mp4") ? 1 : 0;
+        const bIsIa = (b.name || "").toLowerCase().endsWith(".ia.mp4") ? 1 : 0;
+        if (aIsIa !== bIsIa) return bIsIa - aIsIa;
         const aIsH264 = (a.format || "").toLowerCase().includes("h.264") ? 1 : 0;
         const bIsH264 = (b.format || "").toLowerCase().includes("h.264") ? 1 : 0;
         if (aIsH264 !== bIsH264) return bIsH264 - aIsH264;
-        return (Number(b.size) || 0) - (Number(a.size) || 0);
+        // Prefer smaller web-friendly stream for smoother casting & faster startup
+        if (state.fastStartOn) return (Number(a.size) || 0) - (Number(b.size) || 0);
+        return (Number(a.size) || 0) - (Number(b.size) || 0);
       });
       const chosen = pool[0];
       const encodedName = chosen.name.split("/").map(encodeURIComponent).join("/");
@@ -1507,6 +1513,10 @@
     if (state.activeEngine !== "direct") {
       return showToast("CAST: USE BROWSER MENU → CAST TAB");
     }
+    const br = currentBroadcast();
+    if (br.durationLabel && br.durationLabel.includes("GB") && parseFloat(br.durationLabel) >= 3) {
+      showToast("LARGE TAPE — TAB CAST WORKS BEST");
+    }
     try {
       if (typeof el.video.webkitShowPlaybackTargetPicker === "function") {
         el.video.webkitShowPlaybackTargetPicker();
@@ -1519,7 +1529,7 @@
     } catch (_) {}
     // Fallback: toggle native controls so the user can cast or right-click Cast cleanly
     el.video.controls = !el.video.controls;
-    showToast(el.video.controls ? "NATIVE CONTROLS ON — RIGHT-CLICK → CAST" : "NATIVE CONTROLS OFF");
+    showToast(el.video.controls ? "NATIVE CONTROLS ON — OR CAST TAB" : "NATIVE CONTROLS OFF");
   });
 
   el.btnFxFlicker.addEventListener("click", () => {
