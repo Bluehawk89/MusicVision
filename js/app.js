@@ -895,26 +895,110 @@
     showToast("★ BOOKMARK SAVED");
   }
 
-    // Live WebSocket Watch Party room sync (optional relay server)
+    // Live Watch Party Sync: PeerJS P2P out of the gate, upgradeable to custom wss:// relay
     let syncWs = null;
     let syncRoom = null;
+    let peer = null;
+    let peerConns = [];
+    let isPeerHost = false;
     let applyingRemoteSync = false;
 
     function getSyncUrl() {
       return (localStorage.getItem(STORAGE_KEYS.syncUrl) || "").trim().replace(/\/+$/, "");
     }
 
-    function sendRoomUpdate() {
-      if (!syncWs || syncWs.readyState !== 1 || applyingRemoteSync || !state.poweredOn) return;
+    function buildSyncPayload() {
       const ch = currentChannel();
       const br = currentBroadcast();
-      syncWs.send(JSON.stringify({
-        type: "update",
+      return {
+        type: "sync",
         ch: ch.id,
         id: br.id,
         t: state.activeEngine === "direct" ? Math.floor(el.video.currentTime || 0) : 0,
         playing: state.activeEngine === "direct" ? !el.video.paused : true
-      }));
+      };
+    }
+
+    function applyIncomingSync(msg) {
+      if (!msg || msg.type !== "sync") return;
+      applyingRemoteSync = true;
+      const chIdx = channels.findIndex((c) => c.id === msg.ch);
+      if (chIdx !== -1) {
+        const ch = channels[chIdx];
+        const brIdx = msg.id ? Math.max(0, ch.broadcasts.findIndex((b) => b.id === msg.id)) : 0;
+        const sameTape = chIdx === state.channelIndex && brIdx === state.broadcastIndex && state.poweredOn;
+        if (!sameTape) {
+          if (!state.poweredOn) powerOn(chIdx, brIdx, msg.t || 0);
+          else tuneBroadcast(chIdx, brIdx, msg.t || 0, false);
+        } else if (state.activeEngine === "direct" && el.video.duration) {
+          if (Math.abs((el.video.currentTime || 0) - (msg.t || 0)) > 2.5) {
+            el.video.currentTime = Math.min(el.video.duration - 2, msg.t || 0);
+          }
+          if (msg.playing && el.video.paused) el.video.play().catch(() => {});
+          if (!msg.playing && !el.video.paused) el.video.pause();
+        }
+      }
+      setTimeout(() => { applyingRemoteSync = false; }, 450);
+    }
+
+    function sendRoomUpdate() {
+      if (applyingRemoteSync || !state.poweredOn) return;
+      const payload = buildSyncPayload();
+      // 1. If a dedicated wss:// relay is configured, use it
+      if (syncWs && syncWs.readyState === 1) {
+        syncWs.send(JSON.stringify({ ...payload, type: "update" }));
+      }
+      // 2. Otherwise broadcast directly over PeerJS WebRTC connections
+      if (peerConns.length) {
+        peerConns = peerConns.filter((c) => c.open);
+        peerConns.forEach((c) => {
+          try { c.send(payload); } catch (_) {}
+        });
+      }
+    }
+
+    function ensurePeerHost() {
+      return new Promise((resolve) => {
+        if (peer && peer.id && isPeerHost) return resolve(peer.id);
+        if (typeof window.Peer !== "function") return resolve(null);
+        try {
+          if (peer) peer.destroy();
+          const id = "mv-" + Math.random().toString(36).slice(2, 9);
+          peer = new window.Peer(id);
+          isPeerHost = true;
+          peer.on("open", (pid) => resolve(pid));
+          peer.on("connection", (conn) => {
+            peerConns.push(conn);
+            conn.on("open", () => {
+              showToast(`WATCH PARTY: ${peerConns.filter((c) => c.open).length + 1} VIEWERS`);
+              try { conn.send(buildSyncPayload()); } catch (_) {}
+            });
+            conn.on("data", (data) => applyIncomingSync(data));
+            conn.on("close", () => {
+              peerConns = peerConns.filter((c) => c !== conn);
+            });
+          });
+          peer.on("error", () => resolve(null));
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    function joinPeerParty(hostId) {
+      if (!hostId || typeof window.Peer !== "function") return;
+      try {
+        if (peer) peer.destroy();
+        peer = new window.Peer();
+        isPeerHost = false;
+        peer.on("open", () => {
+          const conn = peer.connect(hostId, { reliable: true });
+          peerConns = [conn];
+          conn.on("open", () => showToast("LIVE WATCH PARTY CONNECTED"));
+          conn.on("data", (data) => applyIncomingSync(data));
+          conn.on("close", () => showToast("HOST DISCONNECTED"));
+        });
+      } catch (_) {}
     }
 
     function connectSyncRoom(roomId) {
@@ -938,25 +1022,7 @@
             showToast(`WATCH PARTY: ${msg.viewers} VIEWERS`);
             return;
           }
-          if (msg.type !== "sync") return;
-          applyingRemoteSync = true;
-          const chIdx = channels.findIndex((c) => c.id === msg.ch);
-          if (chIdx !== -1) {
-            const ch = channels[chIdx];
-            const brIdx = msg.id ? Math.max(0, ch.broadcasts.findIndex((b) => b.id === msg.id)) : 0;
-            const sameTape = chIdx === state.channelIndex && brIdx === state.broadcastIndex && state.poweredOn;
-            if (!sameTape) {
-              if (!state.poweredOn) powerOn(chIdx, brIdx, msg.t || 0);
-              else tuneBroadcast(chIdx, brIdx, msg.t || 0, false);
-            } else if (state.activeEngine === "direct" && el.video.duration) {
-              if (Math.abs((el.video.currentTime || 0) - (msg.t || 0)) > 2.5) {
-                el.video.currentTime = Math.min(el.video.duration - 2, msg.t || 0);
-              }
-              if (msg.playing && el.video.paused) el.video.play().catch(() => {});
-              if (!msg.playing && !el.video.paused) el.video.pause();
-            }
-          }
-          setTimeout(() => { applyingRemoteSync = false; }, 450);
+          applyIncomingSync(msg);
         } catch (_) {
           applyingRemoteSync = false;
         }
@@ -999,10 +1065,13 @@
       url.searchParams.set("room", room);
       if (!syncWs) connectSyncRoom(room);
       sendRoomUpdate();
+    } else {
+      const hostId = await ensurePeerHost();
+      if (hostId) url.searchParams.set("party", hostId);
     }
     try {
       await navigator.clipboard.writeText(url.toString());
-      showToast(getSyncUrl() ? "LIVE ROOM LINK COPIED!" : "WATCH PARTY LINK COPIED!");
+      showToast(getSyncUrl() || url.searchParams.has("party") ? "LIVE WATCH PARTY LINK COPIED!" : "WATCH PARTY LINK COPIED!");
     } catch (_) {
       prompt("Copy this live-sync Watch Party link:", url.toString());
     }
@@ -2127,13 +2196,14 @@
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
-  // Auto-connect to live Watch Party room if ?room= is present and a sync server URL is saved
+  // Auto-connect to live Watch Party room: wss:// relay if configured, else zero-setup PeerJS P2P
   const roomParam = params.get("room");
-  if (roomParam) {
+  const partyParam = params.get("party");
+  if (roomParam && getSyncUrl()) {
     syncRoom = roomParam;
-    if (getSyncUrl()) {
-      setTimeout(() => connectSyncRoom(roomParam), 600);
-    }
+    setTimeout(() => connectSyncRoom(roomParam), 600);
+  } else if (partyParam) {
+    setTimeout(() => joinPeerParty(partyParam), 600);
   }
 
   // Silently rescan Archive.org on every refresh for valid links & new decade content

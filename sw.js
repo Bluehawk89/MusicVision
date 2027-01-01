@@ -1,4 +1,4 @@
-const CACHE_NAME = "musicvision-shell-v7";
+const CACHE_NAME = "musicvision-shell-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
