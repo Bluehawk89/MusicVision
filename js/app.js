@@ -7,7 +7,8 @@
 
 (() => {
   const STORAGE_KEYS = {
-    skin: "mv_skin_v2",
+    skin: "mv_skin_v8",
+    box: "mv_box_v8",
     picture: "mv_picture_v2",
     resume: "mv_resume_v2",
     bookmarks: "mv_bookmarks_v2",
@@ -88,6 +89,7 @@
     theaterMode: false,
     autoSkin: (localStorage.getItem(STORAGE_KEYS.skin) || "auto") === "auto",
     skinIndex: Math.max(0, SKINS.findIndex((s) => s.id === localStorage.getItem(STORAGE_KEYS.skin))),
+    boxMode: localStorage.getItem(STORAGE_KEYS.box) || "auto",
     picture: { ...PICTURE_PRESETS.cable, ...loadJSON(STORAGE_KEYS.picture, {}) },
     bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
     mixtape: loadJSON(STORAGE_KEYS.mixtape, []),
@@ -493,13 +495,16 @@
 
   function updateCableBox() {
     const ch = currentChannel();
-    const isDigital = ch.decadeGroup === "2000s";
+    const isDigital = state.boxMode === "digital" || (state.boxMode === "auto" && ch.decadeGroup === "2000s");
     el.cableBox.classList.toggle("box-digital", isDigital);
     el.cableBox.classList.toggle("box-analog", !isDigital);
     el.cboxBrand.textContent = isDigital ? "MOTOROLA DCT-6412 • HDTV" : "JERROLD 400 • CATV";
     el.cboxModeTag.textContent = isDigital ? "DIGITAL QAM" : "ANALOG RF";
     el.cboxCh.textContent = ch.number;
     el.cboxInfo.textContent = isDigital ? `MTV ${ch.year} • DIGI` : `MTV ${ch.year}`;
+    document.querySelectorAll(".box-choice").forEach((b) => {
+      b.classList.toggle("active", b.dataset.box === state.boxMode);
+    });
   }
 
   function applyTheme() {
@@ -1557,6 +1562,16 @@
   el.btnSettings?.addEventListener("click", () => {
     audio.playBeep();
     el.serviceModal.hidden = false;
+  });
+
+  document.querySelectorAll(".box-choice").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      audio.playBeep();
+      state.boxMode = btn.dataset.box || "auto";
+      try { localStorage.setItem(STORAGE_KEYS.box, state.boxMode); } catch (_) {}
+      updateCableBox();
+      showToast(`CABLE BOX: ${btn.textContent.toUpperCase()}`);
+    });
   });
 
   document.querySelectorAll(".skin-choice").forEach((btn) => {
