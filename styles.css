@@ -2727,6 +2727,27 @@ body.couch-idle .couch-exit-pill {
   font-weight: 700;
 }
 
+/* Report Issue & Update Notes Modals */
+.report-dialog,
+.updates-dialog {
+  width: min(560px, 100%);
+  border-color: var(--accent-2);
+}
+
+.updates-list {
+  margin: 0;
+  padding: 12px 26px 8px 40px;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dbe6fb;
+}
+
+.updates-list li::marker {
+  color: var(--phosphor);
+}
+
 /* Responsive */
 @media (max-width: 1020px) {
   .tv-layout {

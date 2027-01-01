@@ -1,4 +1,4 @@
-const CACHE_NAME = "musicvision-shell-v11";
+const CACHE_NAME = "musicvision-shell-v12";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   "./data/channels.js",
   "./data/commercials.js",
   "./data/ticker.js",
+  "./data/changelog.js",
   "./js/audio.js",
   "./js/app.js",
   "./assets/images/mtv-80s-bumper.jpg",

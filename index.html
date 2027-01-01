@@ -302,6 +302,7 @@
         <a id="archive-link" class="rem-archive-link" href="https://archive.org" target="_blank" rel="noopener noreferrer">
           SOURCE TAPE &nearr;
         </a>
+        <button id="btn-report-remote" class="rem-btn wide-btn" style="margin-top:6px;">&#9873; REPORT ISSUE</button>
       </aside>
     </section>
   </main>
@@ -392,6 +393,8 @@
       <div class="preset-row">
         <button id="btn-health-check" class="preset-btn">RESCAN TAPES</button>
         <button id="btn-show-tutorial" class="preset-btn">SHOW GUIDE TOUR</button>
+        <button id="btn-show-updates" class="preset-btn">UPDATE NOTES</button>
+        <button id="btn-report-settings" class="preset-btn">&#9873; REPORT ISSUE</button>
         <button id="btn-export-lib" class="preset-btn">EXPORT JSON</button>
         <label class="preset-btn" style="cursor:pointer;">
           IMPORT JSON
@@ -451,6 +454,56 @@
     </div>
   </div>
 
+  <!-- Report an Issue Modal (pre-fills an anonymous GitHub Issue ticket) -->
+  <div class="modal-backdrop" id="report-modal" hidden>
+    <div class="service-dialog report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="report-heading">&#9873; REPORT AN ISSUE</h2>
+          <p class="guide-sub">Flag a wrong-decade video, broken tape, or bug. No personal info is added by MusicVision.</p>
+        </div>
+        <button id="btn-close-report" class="guide-close" aria-label="Close Report">&times;</button>
+      </div>
+      <form id="report-form" class="add-tape-form" style="margin:10px 22px 6px;">
+        <label>
+          Issue Type
+          <select id="report-type">
+            <option value="wrong-decade">Wrong Year / Decade</option>
+            <option value="off-topic">Off-Topic / Non-MTV Content</option>
+            <option value="broken-tape">Broken / Offline Tape</option>
+            <option value="bug">General Bug / UI Issue</option>
+          </select>
+        </label>
+        <label>
+          Current Broadcast (auto-filled)
+          <input type="text" id="report-context" readonly />
+        </label>
+        <label>
+          Details (optional — no personal info needed)
+          <textarea id="report-details" rows="3" placeholder="e.g. This clip is actually from 1995, or the video freezes around 12:30..." style="padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#0b1430;color:#fff;font-family:var(--font-ui);font-size:13px;resize:vertical;"></textarea>
+        </label>
+        <button type="submit" class="add-tape-submit">SUBMIT TICKET ON GITHUB &nearr;</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Anonymous "What's Fixed" Update Notes Modal -->
+  <div class="modal-backdrop" id="updates-modal" hidden>
+    <div class="service-dialog updates-dialog" role="dialog" aria-modal="true" aria-labelledby="updates-heading">
+      <div class="guide-header">
+        <div>
+          <h2 id="updates-heading">WHAT'S FIXED &amp; NEW</h2>
+          <p class="guide-sub" id="updates-sub">Recent community-reported fixes &amp; improvements.</p>
+        </div>
+        <button id="btn-close-updates" class="guide-close" aria-label="Close Update Notes">&times;</button>
+      </div>
+      <ul class="updates-list" id="updates-list"></ul>
+      <div class="tutorial-actions">
+        <button id="btn-updates-gotit" class="power-start-btn" style="padding:10px 20px;">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Keyboard Shortcuts Overlay (? key) -->
   <div class="modal-backdrop" id="shortcuts-modal" hidden>
     <div class="service-dialog shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-heading">
@@ -484,6 +537,7 @@
   <script src="data/channels.js"></script>
   <script src="data/commercials.js"></script>
   <script src="data/ticker.js"></script>
+  <script src="data/changelog.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>

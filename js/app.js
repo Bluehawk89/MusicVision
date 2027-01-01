@@ -18,7 +18,8 @@
     discovered: "mv_discovered_v8",
     tutorialSeen: "mv_tutorial_seen_v1",
     syncUrl: "mv_sync_url_v1",
-    healthCache: "mv_health_cache_v1"
+    healthCache: "mv_health_cache_v1",
+    lastSeenUpdate: "mv_last_seen_update_v1"
   };
 
   const SKINS = [
@@ -195,6 +196,20 @@
     btnCloseTutorial: document.getElementById("btn-close-tutorial"),
     btnTutorialGotIt: document.getElementById("btn-tutorial-gotit"),
     btnShowTutorial: document.getElementById("btn-show-tutorial"),
+    btnReportRemote: document.getElementById("btn-report-remote"),
+    btnReportSettings: document.getElementById("btn-report-settings"),
+    reportModal: document.getElementById("report-modal"),
+    btnCloseReport: document.getElementById("btn-close-report"),
+    reportForm: document.getElementById("report-form"),
+    reportType: document.getElementById("report-type"),
+    reportContext: document.getElementById("report-context"),
+    reportDetails: document.getElementById("report-details"),
+    updatesModal: document.getElementById("updates-modal"),
+    btnCloseUpdates: document.getElementById("btn-close-updates"),
+    btnUpdatesGotIt: document.getElementById("btn-updates-gotit"),
+    btnShowUpdates: document.getElementById("btn-show-updates"),
+    updatesSub: document.getElementById("updates-sub"),
+    updatesList: document.getElementById("updates-list"),
     inputSyncUrl: document.getElementById("input-sync-url"),
     btnFxShuffle: document.getElementById("btn-fx-shuffle"),
     btnFxTicker: document.getElementById("btn-fx-ticker"),
@@ -2156,6 +2171,8 @@
         el.serviceModal.hidden = true;
         if (el.shortcutsModal) el.shortcutsModal.hidden = true;
         if (el.tutorialModal) el.tutorialModal.hidden = true;
+        if (el.reportModal) el.reportModal.hidden = true;
+        if (el.updatesModal) el.updatesModal.hidden = true;
         if (el.body.classList.contains("remote-open")) toggleRemote(false);
         el.triviaCard.classList.remove("visible");
         break;
@@ -2200,6 +2217,80 @@
       else el.btnChPrev.click();
     }
   }, { passive: true });
+
+  // Report an Issue modal -> opens pre-filled anonymous GitHub Issue ticket
+  const openReportModal = () => {
+    audio.playBeep();
+    if (el.serviceModal) el.serviceModal.hidden = true;
+    const ch = currentChannel();
+    const br = currentBroadcast();
+    if (el.reportContext) {
+      el.reportContext.value = `${ch.label} (${ch.year}) — ${br.title} [id: ${br.id}]`;
+    }
+    if (el.reportDetails) el.reportDetails.value = "";
+    if (el.reportModal) el.reportModal.hidden = false;
+  };
+  el.btnReportRemote?.addEventListener("click", openReportModal);
+  el.btnReportSettings?.addEventListener("click", openReportModal);
+  el.btnCloseReport?.addEventListener("click", () => { if (el.reportModal) el.reportModal.hidden = true; });
+  el.reportModal?.addEventListener("click", (e) => { if (e.target === el.reportModal) el.reportModal.hidden = true; });
+  el.reportForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const type = el.reportType?.value || "bug";
+    const typeLabels = {
+      "wrong-decade": "Wrong Decade/Year",
+      "off-topic": "Off-Topic / Non-MTV",
+      "broken-tape": "Broken / Offline Tape",
+      "bug": "General Bug / UI"
+    };
+    const ch = currentChannel();
+    const br = currentBroadcast();
+    const details = (el.reportDetails?.value || "").trim() || "(no additional notes)";
+    const title = `[${typeLabels[type] || "Issue"}] ${ch.label}: ${br.title}`.slice(0, 120);
+    const body = [
+      `**Type:** ${typeLabels[type] || type}`,
+      `**Channel:** ${ch.label} (${ch.year})`,
+      `**Broadcast:** ${br.title}`,
+      `**Broadcast ID:** \`${br.id}\``,
+      `**Notes:** ${details}`,
+      "",
+      "_Submitted via MusicVision in-app reporter (no personal data collected)._"
+    ].join("\n");
+    const ghUrl = `https://github.com/Bluehawk89/MusicVision/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    window.open(ghUrl, "_blank", "noopener,noreferrer");
+    el.reportModal.hidden = true;
+    showToast("OPENED GITHUB TICKET ↗");
+  });
+
+  // Anonymous "What's Fixed" Update Notes modal
+  const updates = window.MUSICVISION_UPDATES;
+  const populateUpdates = () => {
+    if (!updates || !el.updatesList) return;
+    if (el.updatesSub) {
+      el.updatesSub.textContent = `v${updates.version} • ${updates.date} — ${updates.headline}`;
+    }
+    el.updatesList.innerHTML = "";
+    (updates.notes || []).forEach((n) => {
+      const li = document.createElement("li");
+      li.textContent = n;
+      el.updatesList.appendChild(li);
+    });
+  };
+  const closeUpdates = () => {
+    if (el.updatesModal) el.updatesModal.hidden = true;
+    if (updates?.version) {
+      try { localStorage.setItem(STORAGE_KEYS.lastSeenUpdate, updates.version); } catch (_) {}
+    }
+  };
+  el.btnCloseUpdates?.addEventListener("click", closeUpdates);
+  el.btnUpdatesGotIt?.addEventListener("click", closeUpdates);
+  el.updatesModal?.addEventListener("click", (e) => { if (e.target === el.updatesModal) closeUpdates(); });
+  el.btnShowUpdates?.addEventListener("click", () => {
+    audio.playBeep();
+    if (el.serviceModal) el.serviceModal.hidden = true;
+    populateUpdates();
+    if (el.updatesModal) el.updatesModal.hidden = false;
+  });
 
   // First-visit tutorial modal (shows once, always reopenable in Settings)
   const closeTutorial = () => {
@@ -2290,5 +2381,17 @@
   // Show one-time welcome tutorial on first visit (skip if joining a Watch Party link)
   if (!state.pendingDeepLink && !localStorage.getItem(STORAGE_KEYS.tutorialSeen) && el.tutorialModal) {
     setTimeout(() => { el.tutorialModal.hidden = false; }, 350);
+    // Avoid double-popping update notes on a user's very first visit
+    if (updates?.version) {
+      try { localStorage.setItem(STORAGE_KEYS.lastSeenUpdate, updates.version); } catch (_) {}
+    }
+  } else if (
+    !state.pendingDeepLink &&
+    updates?.version &&
+    localStorage.getItem(STORAGE_KEYS.lastSeenUpdate) !== updates.version &&
+    el.updatesModal
+  ) {
+    populateUpdates();
+    setTimeout(() => { el.updatesModal.hidden = false; }, 450);
   }
 })();
