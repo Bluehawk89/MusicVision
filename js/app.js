@@ -17,7 +17,8 @@
     prefs: "mv_prefs_v6",
     discovered: "mv_discovered_v8",
     tutorialSeen: "mv_tutorial_seen_v1",
-    syncUrl: "mv_sync_url_v1"
+    syncUrl: "mv_sync_url_v1",
+    healthCache: "mv_health_cache_v1"
   };
 
   const SKINS = [
@@ -96,6 +97,7 @@
     bookmarks: loadJSON(STORAGE_KEYS.bookmarks, []),
     mixtape: loadJSON(STORAGE_KEYS.mixtape, []),
     healthMap: new Map(),
+    activeBlock: null, // { name, items: [{ chIdx, brIdx }], pos }
     guideTab: "onnow",
     autoFlipMinutes: 0,
     autoFlipRemaining: 0,
@@ -184,6 +186,9 @@
     btnExportLib: document.getElementById("btn-export-lib"),
     inputImportLib: document.getElementById("input-import-lib"),
     bufferingBadge: document.getElementById("buffering-badge"),
+    slowTapePill: document.getElementById("slow-tape-pill"),
+    btnSlowNext: document.getElementById("btn-slow-next"),
+    btnSlowFast: document.getElementById("btn-slow-fast"),
     shortcutsModal: document.getElementById("shortcuts-modal"),
     btnCloseShortcuts: document.getElementById("btn-close-shortcuts"),
     tutorialModal: document.getElementById("tutorial-modal"),
@@ -723,7 +728,14 @@
       el.video.volume = state.muted ? 0 : state.volume;
       el.video.playbackRate = state.speed;
       el.video.play()
-        .then(() => { el.btnPlayPause.textContent = "❚❚"; })
+        .then(() => {
+          el.btnPlayPause.textContent = "❚❚";
+          // Background pre-fetch next tape's MP4 URL for instant NEXT »
+          const nextIdx = (state.broadcastIndex + 1) % ch.broadcasts.length;
+          if (ch.broadcasts[nextIdx] && ch.broadcasts[nextIdx].id !== br.id) {
+            resolveDirectMp4(ch.broadcasts[nextIdx].id).catch(() => {});
+          }
+        })
         .catch(() => {
           el.btnPlayPause.textContent = "▶";
           showToast("CLICK SCREEN TO PLAY");
@@ -1154,11 +1166,15 @@
         `;
         card.addEventListener("click", () => {
           if (!matches.length) return showToast("NO TAPES IN BLOCK");
-          const pick = matches[Math.floor(Math.random() * matches.length)];
+          // Shuffle the marathon block into an active queue!
+          const queue = matches.map(({ chIdx, brIdx }) => ({ chIdx, brIdx }));
+          shuffleArray(queue);
+          state.activeBlock = { name: blk.name, items: queue, pos: 0 };
+          const first = queue[0];
           el.guideModal.hidden = true;
-          if (!state.poweredOn) powerOn(pick.chIdx, pick.brIdx, 0);
-          else tuneBroadcast(pick.chIdx, pick.brIdx, 0, true);
-          showToast(`BLOCK: ${blk.name.toUpperCase()}`);
+          if (!state.poweredOn) powerOn(first.chIdx, first.brIdx, 0);
+          else tuneBroadcast(first.chIdx, first.brIdx, 0, true);
+          showToast(`MARATHON: ${blk.name.toUpperCase()} (${queue.length} TAPES)`);
         });
         grid.appendChild(card);
       });
@@ -1666,6 +1682,11 @@
     }
 
     const totalNew = addedByDecade["80s"] + addedByDecade["90s"] + addedByDecade["2000s"];
+    // Save 24-hour health cache so subsequent page refreshes load instantly
+    saveJSON(STORAGE_KEYS.healthCache, {
+      ts: Date.now(),
+      entries: Array.from(state.healthMap.entries())
+    });
     render();
     if (totalNew > 0 || !silent) {
       showToast(
@@ -1819,6 +1840,13 @@
   });
   el.btnNextTape.addEventListener("click", () => {
     if (!state.poweredOn) return powerOn(state.channelIndex);
+    if (state.activeBlock && state.activeBlock.items.length > 1) {
+      state.activeBlock.pos = (state.activeBlock.pos + 1) % state.activeBlock.items.length;
+      const nxt = state.activeBlock.items[state.activeBlock.pos];
+      tuneBroadcast(nxt.chIdx, nxt.brIdx, 0, true);
+      showToast(`${state.activeBlock.name.toUpperCase()} (${state.activeBlock.pos + 1}/${state.activeBlock.items.length})`);
+      return;
+    }
     tuneBroadcast(state.channelIndex, state.broadcastIndex + 1, 0, true);
   });
   el.btnSyncLive.addEventListener("click", () => {
@@ -1956,21 +1984,55 @@
     else document.exitFullscreen?.().catch(() => {});
   });
 
-  el.video.addEventListener("waiting", () => {
-    if (state.poweredOn && state.activeEngine === "direct" && el.bufferingBadge) {
-      el.bufferingBadge.hidden = false;
-    }
-  });
-  el.video.addEventListener("stalled", () => {
-    if (state.poweredOn && state.activeEngine === "direct" && el.bufferingBadge) {
-      el.bufferingBadge.hidden = false;
-    }
-  });
-  el.video.addEventListener("playing", () => {
+  // Slow-tape recovery pill (>8s buffering)
+  let slowTapeTimer = null;
+  const clearSlowTape = () => {
+    clearTimeout(slowTapeTimer);
     if (el.bufferingBadge) el.bufferingBadge.hidden = true;
+    if (el.slowTapePill) el.slowTapePill.hidden = true;
+  };
+  const armSlowTape = () => {
+    if (!state.poweredOn || state.activeEngine !== "direct") return;
+    if (el.bufferingBadge) el.bufferingBadge.hidden = false;
+    clearTimeout(slowTapeTimer);
+    slowTapeTimer = setTimeout(() => {
+      if (state.poweredOn && state.activeEngine === "direct" && el.bufferingBadge && !el.bufferingBadge.hidden) {
+        if (el.slowTapePill) el.slowTapePill.hidden = false;
+      }
+    }, 8000);
+  };
+  el.video.addEventListener("waiting", armSlowTape);
+  el.video.addEventListener("stalled", armSlowTape);
+  el.video.addEventListener("playing", clearSlowTape);
+  el.video.addEventListener("canplay", clearSlowTape);
+  el.btnSlowNext?.addEventListener("click", () => {
+    clearSlowTape();
+    el.btnNextTape.click();
   });
-  el.video.addEventListener("canplay", () => {
-    if (el.bufferingBadge) el.bufferingBadge.hidden = true;
+  el.btnSlowFast?.addEventListener("click", () => {
+    clearSlowTape();
+    if (!state.fastStartOn && el.btnFxFastStart) el.btnFxFastStart.click();
+    tuneBroadcast(state.channelIndex, state.broadcastIndex, 0, false);
+  });
+
+  // Click-outside-to-close floating remote drawer
+  document.addEventListener("click", (e) => {
+    if (!el.body.classList.contains("remote-open")) return;
+    if (el.remotePanel?.contains(e.target) || el.btnRemoteToggle?.contains(e.target)) return;
+    toggleRemote(false);
+  });
+
+  // Couch Mode & Fullscreen idle auto-hide (3s)
+  let idleTimer = null;
+  const resetCouchIdle = () => {
+    el.body.classList.remove("couch-idle");
+    clearTimeout(idleTimer);
+    if (state.couchMode || document.fullscreenElement) {
+      idleTimer = setTimeout(() => el.body.classList.add("couch-idle"), 3000);
+    }
+  };
+  ["mousemove", "mousedown", "keydown", "touchstart"].forEach((evt) => {
+    document.addEventListener(evt, resetCouchIdle, { passive: true });
   });
   el.video.addEventListener("dblclick", () => {
     if (!document.fullscreenElement) el.screen.requestFullscreen?.().catch(() => {});
@@ -2216,8 +2278,14 @@
     setTimeout(() => joinPeerParty(partyParam), 600);
   }
 
-  // Silently rescan Archive.org on every refresh for valid links & new decade content
-  setTimeout(() => runArchiveRescan(true), 1200);
+  // Load 24-hour cached health status; only re-scan Archive.org if stale (>24h)
+  const cachedHealth = loadJSON(STORAGE_KEYS.healthCache, null);
+  const TWENTY_FOUR_H = 24 * 60 * 60 * 1000;
+  if (cachedHealth && Array.isArray(cachedHealth.entries) && Date.now() - (cachedHealth.ts || 0) < TWENTY_FOUR_H) {
+    cachedHealth.entries.forEach(([k, v]) => state.healthMap.set(k, v));
+  } else {
+    setTimeout(() => runArchiveRescan(true), 1200);
+  }
 
   // Show one-time welcome tutorial on first visit (skip if joining a Watch Party link)
   if (!state.pendingDeepLink && !localStorage.getItem(STORAGE_KEYS.tutorialSeen) && el.tutorialModal) {

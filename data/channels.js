@@ -49,7 +49,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "mtv-videos-december-1982", title: "MTV Holiday Videos (Dec 1982)", date: "Dec 1982", year: 1982, durationSec: 5400, durationLabel: "~1h 30m", hostOrBlock: "Early 80s Rotation", woc: true, notes: "Holiday-season 1982 MTV video block." },
       { id: "vts-01-1_20201111", title: "MTV Christmas Eve 1982 (Nina Blackwood)", date: "Dec 24, 1982", year: 1982, durationSec: 7200, durationLabel: "~2h 00m", hostOrBlock: "VJ Nina Blackwood", woc: true, notes: "Christmas Eve 1982 DVD-R broadcast transfer with original commercials." },
       { id: "vts-01-1_20201124_1855", title: "MTV: 2nd Annual New Years Eve Rock and Roll Ball (MTV 12/31/1982 (WOC) DVD-r)", date: "1982", year: 1982, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV 1982", woc: true, notes: "1982 MTV 1982 broadcast (0.2 GB)." },
-      { id: "screen-recording-08-20-2024-23-16-27-1", title: "MTV EARLY JULY 1982 43 MIN ORIGINAL BROADCAST ALAN HUNTER", date: "1982", year: 1982, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV 1982", woc: true, notes: "1982 MTV 1982 broadcast (0.2 GB)." }
+      { id: "screen-recording-08-20-2024-23-16-27-1", title: "MTV EARLY JULY 1982 43 MIN ORIGINAL BROADCAST ALAN HUNTER", date: "1982", year: 1982, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV 1982", woc: true, notes: "1982 MTV 1982 broadcast (0.2 GB)." },
+      { id: "frank-zappa-bio-11-mins.-the-world-is-not-ready-for-me-mtv-1982-halloween-night-", title: "Frank Zappa Bio ( 11 Mins.) The World Is Not Ready For Me MTV ( 1982) Hallowee", date: "1982", year: 1982, durationSec: 5400, durationLabel: "3.2 GB", hostOrBlock: "MTV 1982", woc: true, notes: "1982 MTV 1982 (3.2 GB)." },
+      { id: "1982-mtv-special-reo-speedwagon-good-trouble", title: "1982 MTV SUNDAY SPECIAL REO SPEEDWAGON GOOD TROUBLE", date: "1982", year: 1982, durationSec: 5400, durationLabel: "0.5 GB", hostOrBlock: "MTV 1982", woc: true, notes: "1982 MTV 1982 (0.5 GB)." }
     ]
   },
   {
@@ -61,7 +63,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "mtv-march-17-1983-3-1-2-hours", title: "MTV Full Broadcast (JJ Jackson)", date: "Mar 17, 1983", year: 1983, durationSec: 12600, durationLabel: "3h 30m", hostOrBlock: "VJ JJ Jackson", woc: true, notes: "Uncut 3.5-hour mid-80s aircheck hosted by JJ Jackson with period commercials and station bumpers." },
       { id: "mtv-1983-84-random-programming-part-7-", title: "MTV Random Programming (1983–84, Pt. 7)", date: "1983–84", year: 1983, durationSec: 5400, durationLabel: "2.7 GB", hostOrBlock: "Classic Rotation", woc: true, notes: "Mid-80s MTV music video block." },
       { id: "mtv-medley-1983-10-20", title: "MTV Medley (Oct 20, 1983)", date: "Oct 20, 1983", year: 1983, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "Aircheck", woc: true, notes: "October 1983 MTV medley capture." },
-      { id: "mtv-uncut-broadcast-1983-15-min-alan-hunter", title: "MTV BROADCAST 1983 15 MIN ALAN HUNTER", date: "1983", year: 1983, durationSec: 5400, durationLabel: "0.9 GB", hostOrBlock: "MTV 1983", woc: true, notes: "1983 MTV 1983 broadcast (0.9 GB)." }
+      { id: "mtv-uncut-broadcast-1983-15-min-alan-hunter", title: "MTV BROADCAST 1983 15 MIN ALAN HUNTER", date: "1983", year: 1983, durationSec: 5400, durationLabel: "0.9 GB", hostOrBlock: "MTV 1983", woc: true, notes: "1983 MTV 1983 broadcast (0.9 GB)." },
+      { id: "20240702_20240702_0340", title: "MTV (December 1983) woc", date: "1983", year: 1983, durationSec: 5400, durationLabel: "0.4 GB", hostOrBlock: "MTV 1983", woc: true, notes: "1983 MTV 1983 (0.4 GB)." },
+      { id: "1983-mtv-conceert-special-roxy-music_202308", title: "1983 MTV CONCERT SPECIAL ROXY MUSIC", date: "1983", year: 1983, durationSec: 5400, durationLabel: "4.8 GB", hostOrBlock: "MTV Concert Special", woc: true, notes: "1983 MTV Concert Special (4.8 GB)." }
     ]
   },
   {
@@ -73,7 +77,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "mtv-2-29-84-1-hour-plus-1st-tape", title: "MTV Broadcast Block (1st Tape)", date: "Mar 1, 1984", year: 1984, durationSec: 4200, durationLabel: "1h 10m", hostOrBlock: "Prime Rotation", woc: true, notes: "Hour-plus VHS capture from peak 1984 pop/new-wave MTV rotation." },
       { id: "mtv-betavideoclips", title: "MTV BetaVideoTapes Collection", date: "1982–1984", year: 1984, durationSec: 5400, durationLabel: "~1h 30m", hostOrBlock: "Beta Archive Clips", woc: true, notes: "Vintage Betamax transfers preserving classic early-80s MTV music blocks." },
       { id: "1984-mtv-video-music-awards-new-york-mad-media-3-qfurxs-ctiu-001-240p", title: "1984 MTV Video Music Awards New York", date: "1984", year: 1984, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "1984 MTV VMAs broadcast (0.3 GB)." },
-      { id: "youtube-q6LWeVkzTTA", title: "The First MTV Top 20 Video Countdown 1984", date: "1984", year: 1984, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "MTV 1984", woc: true, notes: "1984 MTV 1984 broadcast (0.1 GB)." }
+      { id: "youtube-q6LWeVkzTTA", title: "The First MTV Top 20 Video Countdown 1984", date: "1984", year: 1984, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "MTV 1984", woc: true, notes: "1984 MTV 1984 broadcast (0.1 GB)." },
+      { id: "b.-j.-liner-notes-mtv-d.-s.-hammersmith-odeon-concert-live-aid", title: "MTV Liner Notes (Feb 26, 1984) - Dire Straits Hammersmith Odeon Concert (June", date: "1984", year: 1984, durationSec: 5400, durationLabel: "0.6 GB", hostOrBlock: "MTV Concert Special", woc: true, notes: "1984 MTV Concert Special (0.6 GB)." },
+      { id: "1984.00.00-mtv-4.5-hours-various", title: "MTV 1984-85 RANDOM CLIPS 4 1/2 HOURS", date: "1984", year: 1984, durationSec: 5400, durationLabel: "4.8 GB", hostOrBlock: "MTV 1984", woc: true, notes: "1984 MTV 1984 (4.8 GB)." }
     ]
   },
   {
@@ -133,7 +139,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "television-mtv-1989", title: "MTV 1989 (Yo! MTV Raps & VHS Block)", date: "1989", year: 1989, durationSec: 10800, durationLabel: "~3h 00m", hostOrBlock: "Yo! MTV Raps", woc: true, notes: "Multi-hour VHS transfer featuring original 1989 programming, segments, and commercials." },
       { id: "babylon-a.-d.-the-kid-goes-wild-1989-mtv-headbangers-ball", title: "Headbangers Ball: Babylon A.D. (1989)", date: "1989", year: 1989, durationSec: 5400, durationLabel: "30 MB", hostOrBlock: "Headbangers Ball", woc: false, notes: "Late-80s Headbangers Ball clip." },
       { id: "capture-a-4337", title: "MTV Vidcheck (July 1989)", date: "Jul 1989", year: 1989, durationSec: 5400, durationLabel: "50 MB", hostOrBlock: "Classic MTV", woc: true, notes: "July 1989 MTV broadcast snippet." },
-      { id: "march201989mtvspringbreakconcertpartialrecordedoffwtvztv33", title: "March 20, 1989 MTV Spring Break Concert (Partial - recorded off WTVZ-TV 33)", date: "1989", year: 1989, durationSec: 5400, durationLabel: "1.7 GB", hostOrBlock: "Spring Break", woc: true, notes: "1989 Spring Break broadcast (1.7 GB)." }
+      { id: "march201989mtvspringbreakconcertpartialrecordedoffwtvztv33", title: "March 20, 1989 MTV Spring Break Concert (Partial - recorded off WTVZ-TV 33)", date: "1989", year: 1989, durationSec: 5400, durationLabel: "1.7 GB", hostOrBlock: "Spring Break", woc: true, notes: "1989 Spring Break broadcast (1.7 GB)." },
+      { id: "20240710_20240710_1818", title: "MTV Headbangers Ball (April 8, 1989) With VJ Adam Curry (AA Plus The Great Whi", date: "1989", year: 1989, durationSec: 5400, durationLabel: "1.1 GB", hostOrBlock: "MTV 1989", woc: true, notes: "1989 MTV 1989 (1.1 GB)." },
+      { id: "club-mtvvma-89-vmas", title: "Club MTV August 1989 - Full Episode (w/ New Kids on the Block)", date: "1989", year: 1989, durationSec: 5400, durationLabel: "0.5 GB", hostOrBlock: "MTV 1989", woc: true, notes: "1989 MTV 1989 (0.5 GB)." }
     ]
   },
 
@@ -159,7 +167,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "mtv-120-minutes-woc-3-10-91", title: "MTV 120 Minutes (Mar 10, 1991)", date: "Mar 10, 1991", year: 1991, durationSec: 7000, durationLabel: "~1h 55m", hostOrBlock: "120 Minutes • Dave Kendall", woc: true, notes: "The Stone Roses, Daniel Ash, Screaming Trees, Sisters of Mercy, bumpers, and 1991 commercials." },
       { id: "20250225_20250225_2015", title: "MTV 120 Minutes (August 4, 1991)", date: "1991", year: 1991, durationSec: 5400, durationLabel: "0.7 GB", hostOrBlock: "120 Minutes", woc: true, notes: "1991 120 Minutes broadcast (0.7 GB)." },
       { id: "1991-mtv-top-25-vhs-h-264", title: "1991 Mtv TOP Videos of all time countdown", date: "1991", year: 1991, durationSec: 5400, durationLabel: "1.9 GB", hostOrBlock: "MTV 1991", woc: true, notes: "1991 MTV 1991 broadcast (1.9 GB)." },
-      { id: "vts-01-1_20260318", title: "Headbangers Ball 1991 Mtv UK (compilation)", date: "1991", year: 1991, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "Headbangers Ball", woc: true, notes: "1991 Headbangers Ball broadcast (0.1 GB)." }
+      { id: "vts-01-1_20260318", title: "Headbangers Ball 1991 Mtv UK (compilation)", date: "1991", year: 1991, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "Headbangers Ball", woc: true, notes: "1991 Headbangers Ball broadcast (0.1 GB)." },
+      { id: "the-cure-unplugged-1991-mtv-euro-hd-720p-version", title: "The Cure - Unplugged 1991 [MTV Live HD 720p Version]", date: "1991", year: 1991, durationSec: 5400, durationLabel: "0.4 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1991 MTV Unplugged (0.4 GB)." },
+      { id: "1991-01-24-gb-london-mtv-unplugged-v01-720p", title: "The Cure - MTV Unplugged (9 Songs Live & Acoustic) ~ 1991", date: "1991", year: 1991, durationSec: 5400, durationLabel: "3.8 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1991 MTV Unplugged (3.8 GB)." }
     ]
   },
   {
@@ -183,7 +193,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "vts-01-1_20201110", title: "MTV 1993 Top 100 (#46–#31) WOC", date: "Dec 31, 1993", year: 1993, durationSec: 5400, durationLabel: "~1h 30m", hostOrBlock: "Year-End Countdown", woc: true, notes: "New Year's Eve 1993 Top 100 countdown segment with original broadcast presentation." },
       { id: "mtv-europe_19930120-0122", title: "MTV Europe Aircheck (Jan 1993)", date: "Jan 1993", year: 1993, durationSec: 5400, durationLabel: "30 MB", hostOrBlock: "MTV Europe", woc: true, notes: "Short VHS SP capture from MTV Europe, Jan 1993." },
       { id: "michael-jackson-give-in-to-me-mtv-europe-1993-hq-sound", title: "Michael Jackson — Give In To Me (MTV Europe 1993)", date: "1993", year: 1993, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV Europe HQ", woc: false, notes: "1993 MTV Europe HQ sound broadcast." },
-      { id: "final-goo-goo-dolls-mtv-120-minutes-interview-april-18th-1993-online-video-cutter.com", title: "Goo Goo Dolls MTV 120 Minutes Interview ( April 18th, 1993)", date: "1993", year: 1993, durationSec: 5400, durationLabel: "92 MB", hostOrBlock: "120 Minutes", woc: true, notes: "1993 120 Minutes broadcast (92 MB)." }
+      { id: "final-goo-goo-dolls-mtv-120-minutes-interview-april-18th-1993-online-video-cutter.com", title: "Goo Goo Dolls MTV 120 Minutes Interview ( April 18th, 1993)", date: "1993", year: 1993, durationSec: 5400, durationLabel: "92 MB", hostOrBlock: "120 Minutes", woc: true, notes: "1993 120 Minutes broadcast (92 MB)." },
+      { id: "dailymotion-x2kxrya", title: "Nirvana - MTV Unplugged 1993", date: "1993", year: 1993, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1993 MTV Unplugged (0.3 GB)." },
+      { id: "nirvana_unplugged-rehearsal_sonymusicstudios_proshot", title: "Nirvana - Sony Music Studios (MTV Unplugged) Rehearsal/Soundcheck - PRO SHOT (", date: "1993", year: 1993, durationSec: 5400, durationLabel: "0.7 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1993 MTV Unplugged (0.7 GB)." }
     ]
   },
   {
@@ -219,7 +231,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "1996.03.10-mtv-best-of-120-minutes-live-hosted-by-henry-rollins-march-10th-1996", title: "MTV Best of 120 Minutes Live (Henry Rollins)", date: "Mar 10, 1996", year: 1996, durationSec: 5400, durationLabel: "~1h 30m", hostOrBlock: "Hosted by Henry Rollins", woc: true, notes: "Acoustic and live performances from Oasis, Green Day, Nirvana, Bush, and more." },
       { id: "20240705_20240705_1111", title: "MTV Dreamtime (June 1996)", date: "Jun 1996", year: 1996, durationSec: 5400, durationLabel: "0.6 GB", hostOrBlock: "Late-Night Rotation", woc: true, notes: "June 1996 MTV Dreamtime overnight broadcast." },
       { id: "depeche-mode-enjoy-the-silence-1990-mtv-europe-1996-mtv-star-trax-2023-hq-sound", title: "Depeche Mode — Enjoy The Silence (MTV StarTrax 1996)", date: "1996", year: 1996, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV Europe", woc: false, notes: "1996 MTV Europe StarTrax HQ sound broadcast." },
-      { id: "oasis-mtv-unplugged-1996", title: "Oasis - MTV Unplugged 1996", date: "1996", year: 1996, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1996 MTV Unplugged broadcast (0.3 GB)." }
+      { id: "oasis-mtv-unplugged-1996", title: "Oasis - MTV Unplugged 1996", date: "1996", year: 1996, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1996 MTV Unplugged broadcast (0.3 GB)." },
+      { id: "sodastereomtvunplugged", title: "Soda Stereo MTV Unplugged Comfort Y Música Para Volar 1996 ( HD 60fps)", date: "1996", year: 1996, durationSec: 5400, durationLabel: "2.2 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1996 MTV Unplugged (2.2 GB)." },
+      { id: "alice-in-chains-mtv-unplugged_202509", title: "Alice In Chains - MTV Unplugged (1996) [DVD ISO]", date: "1996", year: 1996, durationSec: 5400, durationLabel: "0.4 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "1996 MTV Unplugged (0.4 GB)." }
     ]
   },
   {
@@ -305,7 +319,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "mtvvvvvvvvvv", title: "MTV After Hours (2003)", date: "2003", year: 2003, durationSec: 7200, durationLabel: "~2h 00m", hostOrBlock: "Late-Night Music Videos", woc: true, notes: "Overnight MTV music video rotation pulled straight from a 2003 broadcast tape." },
       { id: "rich-girls-poor-mudge-woc", title: "MTV Rich Girls — \"Poor Mudge\" (2003 WOC)", date: "2003", year: 2003, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV Prime Time", woc: true, notes: "2003 MTV broadcast with original commercials." },
       { id: "mtv-espana-publicidad-2003", title: "MTV España Ads & Continuity (2003)", date: "2003", year: 2003, durationSec: 5400, durationLabel: "60 MB", hostOrBlock: "MTV España", woc: true, notes: "2003 MTV España commercial break." },
-      { id: "youtube-DLmC1OtH_OM", title: "Mtv Vmas 2003 1", date: "2003", year: 2003, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2003 MTV VMAs broadcast (0.1 GB)." }
+      { id: "youtube-DLmC1OtH_OM", title: "Mtv Vmas 2003 1", date: "2003", year: 2003, durationSec: 5400, durationLabel: "0.1 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2003 MTV VMAs broadcast (0.1 GB)." },
+      { id: "mtv-select-mtv-canada-full-episode-2003-04-29-less-than-jake-live-on-release", title: "MTV Select (MTV Canada) full episode 2003-04-29 Less Than Jake & Live On Relea", date: "2003", year: 2003, durationSec: 5400, durationLabel: "0.4 GB", hostOrBlock: "MTV Concert Special", woc: true, notes: "2003 MTV Concert Special (0.4 GB)." },
+      { id: "the-challenge-the-gauntlet-2003", title: "MTV RW/RR Challenge: The Gauntlet (2003) - “All or Nothing” WOC", date: "2003", year: 2003, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV 2003", woc: true, notes: "2003 MTV 2003 (0.3 GB)." }
     ]
   },
   {
@@ -341,7 +357,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "hours-1-3-vh-1-c", title: "VH1 Classic: MTV 25th Anniv. Rebroadcast", date: "2006", year: 2006, durationSec: 10800, durationLabel: "3h 00m", hostOrBlock: "VH1 Classic Special", woc: true, notes: "2006 VH1 Classic television rebroadcast of the first three hours of MTV's 1981 launch." },
       { id: "mtv-movie-awards-2006", title: "MTV Movie Awards 2006", date: "2006", year: 2006, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "Annual Special", woc: false, notes: "2006 MTV Movie Awards broadcast." },
       { id: "mtv-00s-dancefloor-charts-2006-28102023", title: "MTV 00s — Dancefloor Chart (2006)", date: "2006", year: 2006, durationSec: 5400, durationLabel: "1.3 GB", hostOrBlock: "MTV Dancefloor", woc: false, notes: "2006 MTV dancefloor countdown block." },
-      { id: "josharcilla_1770766532", title: "2006 MTV Video Music Awards (Full Show) (VIDEO)", date: "2006", year: 2006, durationSec: 5400, durationLabel: "0.8 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2006 MTV VMAs broadcast (0.8 GB)." }
+      { id: "josharcilla_1770766532", title: "2006 MTV Video Music Awards (Full Show) (VIDEO)", date: "2006", year: 2006, durationSec: 5400, durationLabel: "0.8 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2006 MTV VMAs broadcast (0.8 GB)." },
+      { id: "20260210_20260210_2351", title: "2006 MTV Video Music Awards (Full Show)  (VIDEO)", date: "2006", year: 2006, durationSec: 5400, durationLabel: "1.7 GB", hostOrBlock: "MTV 2006", woc: true, notes: "2006 MTV 2006 (1.7 GB)." },
+      { id: "poptoespecial", title: "MTV-\"Popetown\"-Special - Diskussion mit Markus Kavka & Mirjam Weichselbraun (2", date: "2006", year: 2006, durationSec: 5400, durationLabel: "0.4 GB", hostOrBlock: "MTV 2006", woc: true, notes: "2006 MTV 2006 (0.4 GB)." }
     ]
   },
   {
@@ -353,7 +371,8 @@ window.MUSICVISION_CHANNELS = [
       { id: "TRLMTVGermanyJan2007", title: "30 Seconds to Mars on TRL (Jan 2007)", date: "Jan 2007", year: 2007, durationSec: 1200, durationLabel: "~20m", hostOrBlock: "TRL MTV Germany", woc: false, notes: "2007 TRL episode featuring artist interviews and studio segments." },
       { id: "2007BestHeadliner", title: "Muse — 2007 MTV EMAs Best Headliner", date: "Nov 1, 2007", year: 2007, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV EMAs Munich", woc: false, notes: "2007 MTV Europe Music Awards highlight." },
       { id: "mtv-2007-tv-stream-woc-part-1", title: "MTV 2007 TV Broadcast (Pt. 1 WOC)", date: "2007", year: 2007, durationSec: 5400, durationLabel: "5.4 GB", hostOrBlock: "MTV 2007 Feed", woc: true, notes: "Full 2007 MTV cable broadcast with original commercials." },
-      { id: "mtv-italia-trl-13-07-2007", title: "Mtv Italia Trl 13 07 2007", date: "2007", year: 2007, durationSec: 5400, durationLabel: "0.8 GB", hostOrBlock: "TRL", woc: true, notes: "2007 TRL broadcast (0.8 GB)." }
+      { id: "mtv-italia-trl-13-07-2007", title: "Mtv Italia Trl 13 07 2007", date: "2007", year: 2007, durationSec: 5400, durationLabel: "0.8 GB", hostOrBlock: "TRL", woc: true, notes: "2007 TRL broadcast (0.8 GB)." },
+      { id: "mtv-sp-2007.12.01-original", title: "モーニング娘。in 台湾 MTV Special (Morning Musume in Taiwan) Dec. 01, 2007", date: "2007", year: 2007, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV 2007", woc: true, notes: "2007 MTV 2007 (0.3 GB)." }
     ]
   },
   {
@@ -365,7 +384,9 @@ window.MUSICVISION_CHANNELS = [
       { id: "britney-spears-for-the-record-mtv-special-2008", title: "Britney Spears: For The Record (MTV Special)", date: "Nov 2008", year: 2008, durationSec: 5400, durationLabel: "~1h 30m", hostOrBlock: "MTV Documentary Special", woc: false, notes: "Full 2008 MTV documentary special." },
       { id: "20200410_20200410_0114", title: "Noticias MTV: Cápsulas del Tiempo (15 años)", date: "Oct 2008", year: 2008, durationSec: 1800, durationLabel: "~30m", hostOrBlock: "MTV News Special", woc: false, notes: "October 2008 MTV News 15th anniversary retrospective." },
       { id: "IMQB235082", title: "Mtv Vmas 2008 2", date: "2008", year: 2008, durationSec: 5400, durationLabel: "0.3 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2008 MTV VMAs broadcast (0.3 GB)." },
-      { id: "1020437137950", title: "2008 MTV Video Music Awards (Full Show)", date: "2008", year: 2008, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2008 MTV VMAs broadcast (0.2 GB)." }
+      { id: "1020437137950", title: "2008 MTV Video Music Awards (Full Show)", date: "2008", year: 2008, durationSec: 5400, durationLabel: "0.2 GB", hostOrBlock: "MTV VMAs", woc: true, notes: "2008 MTV VMAs broadcast (0.2 GB)." },
+      { id: "01.-julieta-venegas-mtv-unplugged-2008", title: "Julieta Venegas - MTV Unplugged • DVD Completo em 60 FPS (2008)", date: "2008", year: 2008, durationSec: 5400, durationLabel: "1.2 GB", hostOrBlock: "MTV Unplugged", woc: true, notes: "2008 MTV Unplugged (1.2 GB)." },
+      { id: "mtv-special-sex-pop-stars-2008", title: "MTV Special: Sex! Pop!! Stars!!!, 2008 (Flashback Friday)", date: "2008", year: 2008, durationSec: 5400, durationLabel: "2.5 GB", hostOrBlock: "MTV 2008", woc: true, notes: "2008 MTV 2008 (2.5 GB)." }
     ]
   },
   {
