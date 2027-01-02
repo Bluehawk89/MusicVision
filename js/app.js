@@ -211,6 +211,8 @@
     reportType: document.getElementById("report-type"),
     reportContext: document.getElementById("report-context"),
     reportDetails: document.getElementById("report-details"),
+    reportSubmitLink: document.getElementById("report-submit-link"),
+    btnCopyReport: document.getElementById("btn-copy-report"),
     updatesModal: document.getElementById("updates-modal"),
     btnCloseUpdates: document.getElementById("btn-close-updates"),
     btnUpdatesGotIt: document.getElementById("btn-updates-gotit"),
@@ -2323,7 +2325,37 @@
     }
   }, { passive: true });
 
-  // Report an Issue modal -> opens pre-filled anonymous GitHub Issue ticket
+  // Build GitHub issue URL & text live so popup blockers never catch the link
+  const buildReportData = () => {
+    const type = el.reportType?.value || "bug";
+    const typeLabels = {
+      "wrong-decade": "Wrong Decade/Year",
+      "off-topic": "Off-Topic / Non-MTV",
+      "broken-tape": "Broken / Offline Tape",
+      "bug": "General Bug / UI"
+    };
+    const ch = currentChannel();
+    const br = currentBroadcast();
+    const details = (el.reportDetails?.value || "").trim() || "(no additional notes)";
+    const title = `[${typeLabels[type] || "Issue"}] ${ch.label}: ${br.title}`.slice(0, 120);
+    const body = [
+      `**Type:** ${typeLabels[type] || type}`,
+      `**Channel:** ${ch.label} (${ch.year})`,
+      `**Broadcast:** ${br.title}`,
+      `**Broadcast ID:** \`${br.id}\``,
+      `**Notes:** ${details}`,
+      "",
+      "_Submitted via MusicVision in-app reporter (no personal data collected)._"
+    ].join("\n");
+    const ghUrl = `https://github.com/Bluehawk89/MusicVision/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    return { title, body, ghUrl };
+  };
+
+  const syncReportLink = () => {
+    if (el.reportSubmitLink) el.reportSubmitLink.href = buildReportData().ghUrl;
+  };
+
+  // Report an Issue modal -> real <a target="_blank"> link + Copy button
   const openReportModal = () => {
     audio.playBeep();
     if (el.serviceModal) el.serviceModal.hidden = true;
@@ -2333,8 +2365,25 @@
       el.reportContext.value = `${ch.label} (${ch.year}) — ${br.title} [id: ${br.id}]`;
     }
     if (el.reportDetails) el.reportDetails.value = "";
+    syncReportLink();
     if (el.reportModal) el.reportModal.hidden = false;
   };
+  el.reportType?.addEventListener("change", syncReportLink);
+  el.reportDetails?.addEventListener("input", syncReportLink);
+  el.reportSubmitLink?.addEventListener("click", () => {
+    syncReportLink();
+    setTimeout(() => { if (el.reportModal) el.reportModal.hidden = true; }, 120);
+    showToast("OPENED GITHUB TICKET ↗");
+  });
+  el.btnCopyReport?.addEventListener("click", async () => {
+    const { title, body } = buildReportData();
+    try {
+      await navigator.clipboard.writeText(`${title}\n\n${body}`);
+      showToast("REPORT COPIED!");
+    } catch (_) {
+      prompt("Copy this report:", `${title}\n\n${body}`);
+    }
+  });
   // Live Retro Radio + CRT Oscilloscope Visualizer
   let radioRaf = null;
   function stopRadioMode() {
@@ -2414,30 +2463,7 @@
   el.reportModal?.addEventListener("click", (e) => { if (e.target === el.reportModal) el.reportModal.hidden = true; });
   el.reportForm?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const type = el.reportType?.value || "bug";
-    const typeLabels = {
-      "wrong-decade": "Wrong Decade/Year",
-      "off-topic": "Off-Topic / Non-MTV",
-      "broken-tape": "Broken / Offline Tape",
-      "bug": "General Bug / UI"
-    };
-    const ch = currentChannel();
-    const br = currentBroadcast();
-    const details = (el.reportDetails?.value || "").trim() || "(no additional notes)";
-    const title = `[${typeLabels[type] || "Issue"}] ${ch.label}: ${br.title}`.slice(0, 120);
-    const body = [
-      `**Type:** ${typeLabels[type] || type}`,
-      `**Channel:** ${ch.label} (${ch.year})`,
-      `**Broadcast:** ${br.title}`,
-      `**Broadcast ID:** \`${br.id}\``,
-      `**Notes:** ${details}`,
-      "",
-      "_Submitted via MusicVision in-app reporter (no personal data collected)._"
-    ].join("\n");
-    const ghUrl = `https://github.com/Bluehawk89/MusicVision/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-    window.open(ghUrl, "_blank", "noopener,noreferrer");
-    el.reportModal.hidden = true;
-    showToast("OPENED GITHUB TICKET ↗");
+    syncReportLink();
   });
 
   // Anonymous "What's Fixed" Update Notes modal

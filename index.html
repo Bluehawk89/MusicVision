@@ -495,7 +495,10 @@
           Details (optional — no personal info needed)
           <textarea id="report-details" rows="3" placeholder="e.g. This clip is actually from 1995, or the video freezes around 12:30..." style="padding:9px 11px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#0b1430;color:#fff;font-family:var(--font-ui);font-size:13px;resize:vertical;"></textarea>
         </label>
-        <button type="submit" class="add-tape-submit">SUBMIT TICKET ON GITHUB &nearr;</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="report-submit-link" class="add-tape-submit" href="https://github.com/Bluehawk89/MusicVision/issues/new" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;text-decoration:none;">SUBMIT TICKET ON GITHUB &nearr;</a>
+          <button type="button" id="btn-copy-report" class="vcr-btn" style="padding:10px 14px;">COPY</button>
+        </div>
       </form>
     </div>
   </div>
