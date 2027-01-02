@@ -1542,7 +1542,7 @@
   el.btnCast?.addEventListener("click", async () => {
     audio.playBeep();
     if (state.activeEngine !== "direct") {
-      return showToast("CAST: USE BROWSER MENU → CAST TAB");
+      return showToast("USE BROWSER MENU → CAST TAB");
     }
     const br = currentBroadcast();
     if (br.durationLabel && br.durationLabel.includes("GB") && parseFloat(br.durationLabel) >= 3) {
@@ -1557,11 +1557,23 @@
         await el.video.remote.prompt();
         return;
       }
-    } catch (_) {}
-    // Fallback: toggle native controls so the user can cast or right-click Cast cleanly
+    } catch (err) {
+      if (err && err.name === "NotFoundError") {
+        showToast("NO CAST DEVICE FOUND — TRY TAB CAST");
+        return;
+      }
+      if (err && err.name === "AbortError") return;
+    }
+    // Fallback: toggle native controls so the user can cast cleanly without double-click conflicts
     el.video.controls = !el.video.controls;
     showToast(el.video.controls ? "NATIVE CONTROLS ON — OR CAST TAB" : "NATIVE CONTROLS OFF");
   });
+
+  if (el.video.remote && typeof el.video.remote.addEventListener === "function") {
+    el.video.remote.addEventListener("connecting", () => showToast("CASTING..."));
+    el.video.remote.addEventListener("connect", () => showToast("CAST CONNECTED"));
+    el.video.remote.addEventListener("disconnect", () => showToast("CAST ENDED"));
+  }
 
   el.btnFxFlicker.addEventListener("click", () => {
     audio.playBeep();
@@ -1884,15 +1896,26 @@
 
   // VCR Deck
   el.btnPlayPause.addEventListener("click", () => {
-    if (!state.poweredOn || state.activeEngine !== "direct") return;
+    if (!state.poweredOn) return;
+    if (state.activeEngine !== "direct") {
+      showToast("USE CONTROLS ON VIDEO");
+      return;
+    }
     audio.unlock();
     if (el.video.paused) {
-      el.video.play().catch(() => {});
-      el.btnPlayPause.textContent = "❚❚";
+      el.video.muted = state.muted;
+      el.video.volume = state.volume;
+      el.video.play().catch(() => showToast("CLICK SCREEN TO PLAY"));
     } else {
       el.video.pause();
-      el.btnPlayPause.textContent = "▶";
     }
+  });
+  // Always keep VCR play/pause button synced to actual <video> state
+  el.video.addEventListener("play", () => {
+    el.btnPlayPause.textContent = "❚❚";
+  });
+  el.video.addEventListener("pause", () => {
+    el.btnPlayPause.textContent = "▶";
   });
   el.btnRew30.addEventListener("click", () => {
     if (!state.poweredOn || state.activeEngine !== "direct") return;
@@ -2104,16 +2127,16 @@
 
   el.video.addEventListener("click", () => {
     if (!state.poweredOn || state.activeEngine !== "direct") return;
+    // Don't fight native controls when enabled (e.g. during cast fallback)
+    if (el.video.controls) return;
     audio.unlock();
     if (el.video.paused) {
       el.video.muted = state.muted;
       el.video.volume = state.volume;
       el.video.play().catch(() => {});
-      el.btnPlayPause.textContent = "❚❚";
       showToast("PLAYING");
     } else {
       el.video.pause();
-      el.btnPlayPause.textContent = "▶";
       showToast("PAUSED");
     }
   });
