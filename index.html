@@ -78,6 +78,18 @@
             <!-- Analog TV Static Canvas -->
             <canvas id="static-canvas" class="static-canvas" width="320" height="200"></canvas>
 
+            <!-- Live Retro Radio CRT Visualizer -->
+            <div class="radio-overlay" id="radio-overlay" hidden>
+              <canvas id="radio-canvas" width="640" height="360"></canvas>
+              <div class="radio-info">
+                <div class="radio-badge">LIVE RETRO RADIO</div>
+                <div class="radio-name" id="radio-name">Groove Salad</div>
+                <div class="radio-sub" id="radio-sub">Ambient / downtempo lounge beats</div>
+                <button id="btn-stop-radio" class="vcr-btn" style="margin-top:10px;">RETURN TO TV</button>
+              </div>
+              <audio id="radio-audio" preload="none"></audio>
+            </div>
+
             <!-- CRT Power Collapse Beam -->
             <div class="crt-collapse-beam" id="crt-collapse-beam" aria-hidden="true"></div>
 
@@ -200,6 +212,7 @@
             <button id="btn-cast" class="vcr-btn" title="Cast / AirPlay">CAST</button>
             <button id="btn-bookmark" class="vcr-btn vcr-star" title="Bookmark This Moment (B)">&#9733;</button>
             <button id="btn-share" class="vcr-btn" title="Copy Shareable Link">SHARE</button>
+            <button id="btn-report-vcr" class="vcr-btn" title="Report an Issue / Wrong Year">&#9873;</button>
           </div>
 
           <!-- Lower Bezel Hardware Strip -->
@@ -538,6 +551,7 @@
   <script src="data/commercials.js"></script>
   <script src="data/ticker.js"></script>
   <script src="data/changelog.js"></script>
+  <script src="data/extras.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>

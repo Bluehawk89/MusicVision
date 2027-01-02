@@ -198,6 +198,13 @@
     btnShowTutorial: document.getElementById("btn-show-tutorial"),
     btnReportRemote: document.getElementById("btn-report-remote"),
     btnReportSettings: document.getElementById("btn-report-settings"),
+    btnReportVcr: document.getElementById("btn-report-vcr"),
+    radioOverlay: document.getElementById("radio-overlay"),
+    radioCanvas: document.getElementById("radio-canvas"),
+    radioName: document.getElementById("radio-name"),
+    radioSub: document.getElementById("radio-sub"),
+    radioAudio: document.getElementById("radio-audio"),
+    btnStopRadio: document.getElementById("btn-stop-radio"),
     reportModal: document.getElementById("report-modal"),
     btnCloseReport: document.getElementById("btn-close-report"),
     reportForm: document.getElementById("report-form"),
@@ -1130,6 +1137,7 @@
     const fixedTabs = [
       { id: "onnow", label: "📺 ALL YEARS" },
       { id: "blocks", label: "🎬 BLOCKS" },
+      { id: "extras", label: "✨ EXTRAS" },
       { id: "d-80s", label: "80s (81–89)" },
       { id: "d-90s", label: "90s (90–99)" },
       { id: "d-2000s", label: "00s (00–09)" },
@@ -1150,6 +1158,80 @@
     });
 
     el.guideList.innerHTML = "";
+
+    if (tabId === "extras") {
+      const extras = window.MUSICVISION_EXTRAS || { sisterChannels: [], radioStations: [] };
+      const hdr1 = document.createElement("div");
+      hdr1.className = "epg-timeline-hdr";
+      hdr1.style.gridTemplateColumns = "1fr";
+      hdr1.textContent = "SISTER MUSIC-TV CHANNELS (MUCHMUSIC CANADA • VH1 CLASSIC)";
+      el.guideList.appendChild(hdr1);
+
+      const grid1 = document.createElement("div");
+      grid1.className = "block-card-grid";
+      extras.sisterChannels.forEach((sc) => {
+        sc.tapes.forEach((tape) => {
+          const card = document.createElement("div");
+          card.className = "block-card";
+          card.innerHTML = `
+            <div class="block-card-title">${tape.title}</div>
+            <div class="block-card-sub">${sc.name} &bull; ${tape.date}</div>
+            <div class="block-card-count">CLICK TO TUNE</div>
+          `;
+          card.addEventListener("click", async () => {
+            el.guideModal.hidden = true;
+            stopRadioMode();
+            state.poweredOn = true;
+            el.powerOverlay.classList.add("hidden");
+            el.ledPwr.classList.add("on");
+            showToast(`TUNING ${tape.title}`);
+            el.tuningBadge.classList.add("visible");
+            const mp4 = await resolveDirectMp4(tape.id);
+            if (mp4) {
+              state.activeEngine = "direct";
+              el.body.classList.remove("mode-embed");
+              el.embed.src = "about:blank";
+              el.video.src = mp4;
+              el.video.muted = state.muted;
+              el.video.volume = state.muted ? 0 : state.volume;
+              el.video.play().catch(() => {});
+              el.tuningBadge.classList.remove("visible");
+              el.ledSig.classList.add("locked");
+            } else {
+              loadEmbed(tape.id, 0);
+            }
+          });
+          grid1.appendChild(card);
+        });
+      });
+      el.guideList.appendChild(grid1);
+
+      const hdr2 = document.createElement("div");
+      hdr2.className = "epg-timeline-hdr";
+      hdr2.style.gridTemplateColumns = "1fr";
+      hdr2.style.marginTop = "12px";
+      hdr2.textContent = "LIVE RETRO RADIO + CRT VISUALIZER (FREE PUBLIC STREAMS)";
+      el.guideList.appendChild(hdr2);
+
+      const grid2 = document.createElement("div");
+      grid2.className = "block-card-grid";
+      extras.radioStations.forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "block-card";
+        card.innerHTML = `
+          <div class="block-card-title">&#9835; ${st.name}</div>
+          <div class="block-card-sub">${st.sub}</div>
+          <div class="block-card-count">LIVE AUDIO + VISUALIZER</div>
+        `;
+        card.addEventListener("click", () => {
+          el.guideModal.hidden = true;
+          startRadioMode(st);
+        });
+        grid2.appendChild(card);
+      });
+      el.guideList.appendChild(grid2);
+      return;
+    }
 
     if (tabId === "blocks") {
       const BLOCK_DEFS = [
@@ -2253,6 +2335,79 @@
     if (el.reportDetails) el.reportDetails.value = "";
     if (el.reportModal) el.reportModal.hidden = false;
   };
+  // Live Retro Radio + CRT Oscilloscope Visualizer
+  let radioRaf = null;
+  function stopRadioMode() {
+    if (el.radioAudio) {
+      el.radioAudio.pause();
+      el.radioAudio.removeAttribute("src");
+    }
+    if (el.radioOverlay) el.radioOverlay.hidden = true;
+    if (radioRaf) {
+      cancelAnimationFrame(radioRaf);
+      radioRaf = null;
+    }
+  }
+  function drawRadioViz() {
+    if (!el.radioCanvas || el.radioOverlay.hidden) return;
+    const ctx = el.radioCanvas.getContext("2d");
+    const w = el.radioCanvas.width;
+    const h = el.radioCanvas.height;
+    ctx.fillStyle = "rgba(4, 10, 18, 0.28)";
+    ctx.fillRect(0, 0, w, h);
+    const t = performance.now() * 0.0028;
+    // Glowing CRT sine oscilloscope
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#5aff8f";
+    ctx.shadowColor = "#5aff8f";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 6) {
+      const y = h / 2
+        + Math.sin(x * 0.018 + t * 2.1) * 44
+        + Math.sin(x * 0.045 - t * 1.4) * 22;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // Secondary cyan harmonic trace
+    ctx.strokeStyle = "#00f0ff";
+    ctx.shadowColor = "#00f0ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 8) {
+      const y = h / 2 + Math.cos(x * 0.025 + t * 1.7) * 32;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    radioRaf = requestAnimationFrame(drawRadioViz);
+  }
+  function startRadioMode(station) {
+    state.poweredOn = true;
+    el.powerOverlay.classList.add("hidden");
+    el.ledPwr.classList.add("on");
+    try { el.video.pause(); } catch (_) {}
+    if (el.radioName) el.radioName.textContent = station.name;
+    if (el.radioSub) el.radioSub.textContent = station.sub;
+    if (el.radioOverlay) el.radioOverlay.hidden = false;
+    if (el.radioAudio) {
+      el.radioAudio.src = station.url;
+      el.radioAudio.volume = state.muted ? 0 : state.volume;
+      el.radioAudio.play().catch(() => showToast("CLICK TO PLAY RADIO"));
+    }
+    drawRadioViz();
+    showToast(`RADIO: ${station.name.toUpperCase()}`);
+  }
+  el.btnStopRadio?.addEventListener("click", () => {
+    stopRadioMode();
+    tuneBroadcast(state.channelIndex, state.broadcastIndex, 0, false);
+  });
+
+  // Always exit radio mode when switching back to a TV channel
+  const origTuneBroadcast = tuneBroadcast;
+  el.btnReportVcr?.addEventListener("click", openReportModal);
   el.btnReportRemote?.addEventListener("click", openReportModal);
   el.btnReportSettings?.addEventListener("click", openReportModal);
   el.btnCloseReport?.addEventListener("click", () => { if (el.reportModal) el.reportModal.hidden = true; });
@@ -2331,6 +2486,11 @@
     if (el.tutorialModal) el.tutorialModal.hidden = false;
   });
 
+  // Ensure radio overlay closes on any channel tune click
+  document.querySelectorAll("[data-decade], #btn-ch-prev, #btn-ch-next, #btn-surf, #btn-next-tape, #btn-prev-tape, #cbox-ch-prev, #cbox-ch-next").forEach((b) => {
+    b.addEventListener("click", stopRadioMode);
+  });
+
   // Restore saved visual preferences on startup
   if (el.btnFxDateStamp) {
     el.btnFxDateStamp.textContent = state.dateStampOn ? "VHS STAMP: ON" : "VHS STAMP";
@@ -2349,6 +2509,11 @@
   el.btnFxBumpers?.addEventListener("click", savePrefs);
   el.btnFxTicker?.addEventListener("click", savePrefs);
   el.cboxTicker?.addEventListener("click", savePrefs);
+
+  // Ensure radio overlay closes on any channel tune click
+  document.querySelectorAll("[data-decade], #btn-ch-prev, #btn-ch-next, #btn-surf, #btn-next-tape, #btn-prev-tape, #cbox-ch-prev, #cbox-ch-next").forEach((b) => {
+    b.addEventListener("click", stopRadioMode);
+  });
 
   // Restore saved visual preferences on startup
   el.body.classList.toggle("crt-enabled", state.crtFx);

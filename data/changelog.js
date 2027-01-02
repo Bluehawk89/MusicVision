@@ -5,14 +5,13 @@
  */
 
 window.MUSICVISION_UPDATES = {
-  version: "8.1",
+  version: "9.0",
   date: "Jan 2027",
-  headline: "Community Bug Reports & Update Notes",
+  headline: "Extras Subset, CRT Radio & Visible Report Button",
   notes: [
-    "Added a built-in Report an Issue form to flag wrong-year tapes, broken streams, off-topic clips, or UI bugs.",
-    "Added one-time anonymous Update Notes so everyone gets notified whenever a reported bug is patched.",
-    "Fixed a reported non-MTV tape that appeared on 2009 (CH 09) and tightened auto-discovery filtering.",
-    "Fixed Watch Party live-sync links so friends always load the exact same broadcast and timestamp.",
-    "Added 21 more full-length broadcasts (1982–2008), 24h cached health checks, slow-tape recovery & active BLOCKS queues."
+    "Added a visible ⚑ Report Issue button right on the VCR deck (next to SHARE) so bad/wrong-year tapes are one click to flag.",
+    "Added GUIDE → ✨ EXTRAS with bonus sister channels: MuchMusic Canada (Fromage '92/'99, Dance Mix '96) & VH1 Classic.",
+    "Added 4 live retro radio stations (SomaFM) with an animated glowing CRT oscilloscope visualizer.",
+    "Fixed play/pause sync across all modes and improved native Cast/AirPlay status handling."
   ]
 };
