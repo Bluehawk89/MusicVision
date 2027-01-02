@@ -26,9 +26,10 @@ window.MUSICVISION_EXTRAS = {
     }
   ],
   radioStations: [
-    { id: "groovesalad", name: "Groove Salad", sub: "Ambient / downtempo lounge beats", url: "https://ice1.somafm.com/groovesalad-128-mp3" },
-    { id: "indiepop", name: "Indie Pop Rocks!", sub: "90s–2000s indie & alternative favorites", url: "https://ice1.somafm.com/indiepop-128-mp3" },
-    { id: "secretagent", name: "Secret Agent", sub: "Retro spy-fi, lounge & cinematic beats", url: "https://ice1.somafm.com/secretagent-128-mp3" },
-    { id: "lush", name: "Lush", sub: "Mellow electronic & dream-pop vocals", url: "https://ice1.somafm.com/lush-128-mp3" }
+    { id: "nightride", name: "Nightride FM", sub: "24/7 80s synthwave & retrowave", url: "https://stream.nightride.fm/nightride.mp3" },
+    { id: "chillsynth", name: "Chillsynth FM", sub: "Dreamy late-night retro synthwave", url: "https://stream.nightride.fm/chillsynth.mp3" },
+    { id: "rprock", name: "Radio Paradise Rock", sub: "Classic rock, 90s alt & indie guitars", url: "https://stream.radioparadise.com/rock-128" },
+    { id: "rpmain", name: "Radio Paradise Main", sub: "Eclectic rock, pop & deep cuts", url: "https://stream.radioparadise.com/mp3-128" },
+    { id: "rpmellow", name: "Radio Paradise Mellow", sub: "Chill acoustic & dream-pop mix", url: "https://stream.radioparadise.com/mellow-128" }
   ]
 };
