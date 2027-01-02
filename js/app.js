@@ -77,7 +77,7 @@
     playbackMode: "auto", // auto | embed | direct
     activeEngine: "direct",
     muted: false,
-    volume: typeof savedPrefs.volume === "number" ? savedPrefs.volume : 0.7,
+    volume: typeof savedPrefs.volume === "number" ? savedPrefs.volume : 1.0,
     speed: 1,
     crtFx: savedPrefs.crtFx !== undefined ? savedPrefs.crtFx : true,
     vhsFx: Boolean(savedPrefs.vhsFx),
